@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { adminApi } from "@/lib/adminApi";
+import { useCreateProduct } from "@/api/admin.js";
+import { notify } from "@/lib/toast.js";
 import { formatPrice } from "@/data/catalog";
 import Field from "./Field.jsx";
 import { inputClass } from "./inputClass.js";
@@ -12,16 +13,15 @@ const sellingPrice = (price, pct) => Math.round(price * (1 - (pct || 0) / 100));
 
 export default function ProductForm({ categories, onSaved }) {
   const [form, setForm] = useState(EMPTY);
+  // Per-field hints shown under each input. Overall success/failure messages are toasts.
   const [problems, setProblems] = useState({});
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState("");
-  const [busy, setBusy] = useState(false);
+  const create = useCreateProduct();
+  const busy = create.isPending;
 
   const set = (key) => (e) => {
     const value = e?.target ? e.target.value : e;
     setForm((f) => ({ ...f, [key]: value }));
     setProblems((p) => ({ ...p, [key]: undefined }));
-    setSaved("");
   };
 
   const price = Number(form.price);
@@ -37,34 +37,31 @@ export default function ProductForm({ categories, onSaved }) {
     return p;
   };
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (busy) return;
-    setError("");
-    setSaved("");
     const p = validate();
     setProblems(p);
     if (Object.keys(p).length) {
+      notify.error("Check the highlighted fields.");
       document.getElementById(`product-${Object.keys(p)[0]}`)?.focus();
       return;
     }
-    setBusy(true);
-    try {
-      const { product } = await adminApi.createProduct({
-        ...form,
-        price,
-        discountPercent: form.discountPercent === "" ? 0 : pct,
-      });
-      onSaved(product);
-      setSaved(`Saved “${product.name}”.`);
-      // Keep the category picked: admins usually add several products to one category.
-      setForm({ ...EMPTY, categoryId: form.categoryId });
-    } catch (err) {
-      setProblems(err.problems ?? {});
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    create.mutate(
+      { ...form, price, discountPercent: form.discountPercent === "" ? 0 : pct },
+      {
+        onSuccess: ({ product }) => {
+          onSaved(product);
+          notify.success(`Saved “${product.name}”.`);
+          // Keep the category picked: admins usually add several products to one category.
+          setForm({ ...EMPTY, categoryId: form.categoryId });
+        },
+        onError: (err) => {
+          setProblems(err.problems);
+          notify.error(err);
+        },
+      }
+    );
   };
 
   const noCategories = categories.length === 0;
@@ -169,17 +166,6 @@ export default function ProductForm({ categories, onSaved }) {
           <ImageUploader value={form.images} onChange={set("images")} error={problems.images} />
         </div>
       </div>
-
-      {error && (
-        <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
-          {error}
-        </p>
-      )}
-      {saved && (
-        <p role="status" className="mt-6 rounded-lg bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">
-          {saved} Add another, or view it later once the shop reads from the database.
-        </p>
-      )}
 
       <div className="mt-6 flex justify-end">
         <button type="submit" disabled={busy} className="btn btn-primary min-w-40 disabled:opacity-60">

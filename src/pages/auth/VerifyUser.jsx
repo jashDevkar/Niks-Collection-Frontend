@@ -1,63 +1,27 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Bounce, ToastContainer, toast } from "react-toastify";
-import { url } from "@/constants.js";
-import Spinner from "@/components/common/Spinner.jsx";
-import OtpInput from 'react-otp-input';
 import { useDispatch } from "react-redux";
+import OtpInput from "react-otp-input";
+
 import { login } from "@/store/authSlice.js";
-
-
-
+import { useResendOtp, useTokenAndUserData, useVerifyOtp } from "@/api/auth.js";
+import { notify } from "@/lib/toast.js";
+import Spinner from "@/components/common/Spinner.jsx";
 
 export default function OtpVerificationPage() {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const [searchParams] = useSearchParams();
     const userId = searchParams.get("userId");
 
     const [otp, setOtp] = useState("");
-    const [loading, setLoading] = useState(false);
-    const dispatch = useDispatch();
-
     const [resendCooldown, setResendCooldown] = useState(0);
     const [resendDelay, setResendDelay] = useState(60);
 
-
-
-    async function getUserData() {
-        try {
-
-            setLoading(true);
-            const response = await fetch(`${url}/getTokenAndUserData`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({userId})
-            })
-
-
-
-            const responseBody = await response.json();
-           
-            if (response.ok) {
-                dispatch(login({ user: responseBody.user, token: responseBody.token }));
-                navigate("/", { replace: true });
-            }
-            else {
-                toast.error(responseBody.message || "Something went wrong", {
-                    transition: Bounce,
-                });
-            }
-
-        } catch (err) {
-            toast.error(err || "Failed to resend OTP", {
-                transition: Bounce,
-            });
-        }
-        finally{
-            setLoading(false);
-        }
-    }
-
+    const verifyOtp = useVerifyOtp();
+    const userData = useTokenAndUserData();
+    const resendOtp = useResendOtp();
+    const loading = verifyOtp.isPending || userData.isPending || resendOtp.isPending;
 
     useEffect(() => {
         let timer;
@@ -69,71 +33,48 @@ export default function OtpVerificationPage() {
         return () => clearInterval(timer);
     }, [resendCooldown]);
 
-    const handleVerifyOtp = async () => {
-        if (otp.length !== 6) {
-            toast.error("Please enter a valid 6-digit OTP", { transition: Bounce });
-            return;
-        }
+    const handleVerifyOtp = () => {
+        if (loading) return;
+        if (otp.length !== 6) return notify.error("Enter the 6-digit code from your email.");
 
-        try {
-            setLoading(true);
-            const res = await fetch(`${url}/verify-otp`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ otp, userId }),
-            });
-
-            const data = await res.json();
-
-            if (res.ok) {
-                toast.success("OTP Verified Successfully 🎉", { transition: Bounce });
-                getUserData();
-
-            } else {
-                toast.error(data.message || "Invalid OTP", { transition: Bounce });
+        verifyOtp.mutate(
+            { userId, otp },
+            {
+                // Verified: load the account and sign in.
+                onSuccess: () =>
+                    userData.mutate(
+                        { userId },
+                        {
+                            onSuccess: (data) => {
+                                dispatch(login({ user: data.user, token: data.token }));
+                                notify.success("Email verified. Welcome to Niks Collection!");
+                                navigate("/", { replace: true });
+                            },
+                            onError: notify.error,
+                        }
+                    ),
+                onError: notify.error,
             }
-        } catch (err) {
-            console.error(err);
-            toast.error("Something went wrong!", { transition: Bounce });
-        } finally {
-            setLoading(false);
-        }
+        );
     };
 
-    const handleResendOtp = async () => {
-        try {
-            setLoading(true);
-            const res = await fetch(`${url}/resend-otp`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId })
-            });
-
-            const data = await res.json();
-
-            if (res.ok) {
-                toast.success("OTP resent successfully 📩", { transition: Bounce });
-
-                // Start cooldown timer
-                setResendCooldown(resendDelay);
-                // Increase delay for next time
-                setResendDelay((prev) => prev + 60);
-            } else {
-                toast.error(data.message || "Failed to resend OTP", {
-                    transition: Bounce,
-                });
+    const handleResendOtp = () => {
+        if (loading) return;
+        resendOtp.mutate(
+            { userId },
+            {
+                onSuccess: () => {
+                    notify.success("We've sent you a new code.");
+                    setResendCooldown(resendDelay); // start the countdown
+                    setResendDelay((prev) => prev + 60); // wait longer each time
+                },
+                onError: notify.error,
             }
-        } catch (err) {
-            console.error(err);
-            toast.error("Something went wrong!", { transition: Bounce });
-        } finally {
-            setLoading(false);
-        }
+        );
     };
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-            <ToastContainer theme="light" transition={Bounce} />
 
             <div className="w-full max-w-md bg-white shadow-lg rounded-2xl p-8 mt-20">
                 <h1 className="text-center font-semibold text-2xl">OTP Verification</h1>

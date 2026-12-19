@@ -33,7 +33,7 @@ export default function ProductPage() {
   const category = getCategory(product.category);
   const related = productsIn(product.category)
     .filter((p) => p.slug !== product.slug)
-    .slice(0, 4);
+    .slice(0, 5); // one row of five on large screens
 
   return (
     <>
@@ -106,7 +106,7 @@ export default function ProductPage() {
       </div>
 
       {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="border-t border-line py-20 lg:py-24">
+        <section aria-labelledby="related-heading" className="border-t border-line py-12 lg:py-16">
           <div className="container-x">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <h2 id="related-heading" className="text-[clamp(2rem,3.5vw,2.8rem)]">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { categories, products } from "@/data/catalog";
 import ProductCard from "../product/ProductCard.jsx";
+import ButtonLink from "../common/ButtonLink.jsx";
 import Section from "../common/Section.jsx";
 import SectionHeading from "../common/SectionHeading.jsx";
 import Reveal from "../common/Reveal.jsx";
@@ -8,11 +9,12 @@ import Reveal from "../common/Reveal.jsx";
 const tabs = [{ slug: "all", name: "All" }, ...categories];
 
 // Featured products with collection tabs. Switching tabs re-deals the cards.
-export default function FeaturedPieces({ title, intro, action, limit = 8, tone }) {
+export default function FeaturedPieces({ title, intro, action, viewAll, limit = 8, tone }) {
   const [active, setActive] = useState("all");
   const list =
     active === "all"
-      ? products.filter((p) => p.featured).slice(0, limit)
+      ? // Featured pieces first, then the rest, so the "All" tab fills whole rows.
+        [...products.filter((p) => p.featured), ...products.filter((p) => !p.featured)].slice(0, limit)
       : products.filter((p) => p.category === active).slice(0, limit);
 
   return (
@@ -22,7 +24,7 @@ export default function FeaturedPieces({ title, intro, action, limit = 8, tone }
         <Reveal
           role="tablist"
           aria-label="Filter by collection"
-          className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+          className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0"
         >
           {tabs.map((t) => (
             <button
@@ -38,13 +40,25 @@ export default function FeaturedPieces({ title, intro, action, limit = 8, tone }
             </button>
           ))}
         </Reveal>
-        <ul role="tabpanel" className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+        <ul role="tabpanel" className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {list.map((p, i) => (
-            <Reveal as="li" key={`${active}-${p.slug}`} delay={(i % 4) * 80}>
+            <Reveal as="li" key={`${active}-${p.slug}`} delay={(i % 5) * 70}>
               <ProductCard product={p} />
             </Reveal>
           ))}
         </ul>
+        {viewAll && (
+          <div className="mt-9 flex justify-center">
+            {active === "all" ? (
+              <ButtonLink label={viewAll.label} href={viewAll.href} />
+            ) : (
+              <ButtonLink
+                label={`View all ${tabs.find((t) => t.slug === active).name.toLowerCase()}`}
+                href={`/shop?category=${active}`}
+              />
+            )}
+          </div>
+        )}
       </div>
     </Section>
   );

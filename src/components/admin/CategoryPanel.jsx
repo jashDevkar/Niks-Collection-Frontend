@@ -1,37 +1,38 @@
 import { useState } from "react";
-import { adminApi } from "@/lib/adminApi";
+import { useCreateCategory } from "@/api/admin.js";
+import { notify } from "@/lib/toast.js";
 import Field from "./Field.jsx";
 import { inputClass } from "./inputClass.js";
 
 // Add a category and see the ones already saved.
-export default function CategoryPanel({ categories, loading, loadError, onRetry, onCreated }) {
+// A new category is added to the cached list by useCreateCategory, so the list updates by itself.
+export default function CategoryPanel({ categories, loading, loadError, retrying, onRetry }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  // Field hint for a missing name; server replies (e.g. "already exists") are toasts.
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState("");
-  const [busy, setBusy] = useState(false);
+  const create = useCreateCategory();
+  const busy = create.isPending;
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (busy) return;
-    setError("");
-    setSaved("");
     if (!name.trim()) {
       setError("Give the category a name.");
       return;
     }
-    setBusy(true);
-    try {
-      const { category } = await adminApi.createCategory({ name, description });
-      onCreated(category);
-      setSaved(`Added “${category.name}”.`);
-      setName("");
-      setDescription("");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    setError("");
+    create.mutate(
+      { name: name.trim(), description: description.trim() },
+      {
+        onSuccess: ({ category }) => {
+          notify.success(`Added “${category.name}”.`);
+          setName("");
+          setDescription("");
+        },
+        onError: notify.error,
+      }
+    );
   };
 
   return (
@@ -45,7 +46,10 @@ export default function CategoryPanel({ categories, loading, loadError, onRetry,
           <input
             id="cat-name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError("");
+            }}
             placeholder="e.g. Rakhis"
             aria-invalid={!!error}
             className={`${inputClass(error)} h-11`}
@@ -63,11 +67,6 @@ export default function CategoryPanel({ categories, loading, loadError, onRetry,
         <button type="submit" disabled={busy} className="btn btn-quiet w-full disabled:opacity-60">
           {busy ? "Adding…" : "Add category"}
         </button>
-        {saved && (
-          <p role="status" className="text-sm text-accent">
-            {saved}
-          </p>
-        )}
       </form>
 
       <div className="mt-6 border-t border-line pt-5">
@@ -77,8 +76,8 @@ export default function CategoryPanel({ categories, loading, loadError, onRetry,
         ) : loadError ? (
           <p className="mt-2 text-sm text-red-700">
             {loadError}{" "}
-            <button onClick={onRetry} className="font-medium underline underline-offset-2">
-              Try again
+            <button onClick={onRetry} disabled={retrying} className="font-medium underline underline-offset-2 disabled:opacity-60">
+              {retrying ? "Trying…" : "Try again"}
             </button>
           </p>
         ) : categories.length ? (

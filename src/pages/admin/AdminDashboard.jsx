@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router";
 
-import { adminApi, assetUrl } from "@/lib/adminApi";
+import { assetUrl, useCategories } from "@/api/admin.js";
 import { formatPrice } from "@/data/catalog";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import AdminLayout from "@/components/admin/AdminLayout.jsx";
@@ -12,31 +12,10 @@ export default function AdminDashboard() {
   useDocumentTitle("Dashboard");
   const { admin } = useOutletContext();
 
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const categoriesQuery = useCategories();
+  const categories = categoriesQuery.data ?? [];
   // Products saved in this visit. The dashboard doesn't load existing products yet.
   const [added, setAdded] = useState([]);
-
-  const fetchCategories = useCallback(
-    () =>
-      adminApi
-        .listCategories()
-        .then(({ categories }) => setCategories(categories))
-        .catch((err) => setLoadError(err.message))
-        .finally(() => setLoading(false)),
-    []
-  );
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
-
-  const retryCategories = () => {
-    setLoading(true);
-    setLoadError("");
-    fetchCategories();
-  };
 
   const categoryName = (id) => categories.find((c) => c.id === id)?.name ?? "";
 
@@ -92,10 +71,10 @@ export default function AdminDashboard() {
           <div className="lg:sticky lg:top-24">
             <CategoryPanel
               categories={categories}
-              loading={loading}
-              loadError={loadError}
-              onRetry={retryCategories}
-              onCreated={(c) => setCategories((list) => [...list, c].sort((a, b) => a.name.localeCompare(b.name)))}
+              loading={categoriesQuery.isPending}
+              loadError={categoriesQuery.isError ? categoriesQuery.error.message : ""}
+              retrying={categoriesQuery.isFetching}
+              onRetry={() => categoriesQuery.refetch()}
             />
           </div>
         </div>

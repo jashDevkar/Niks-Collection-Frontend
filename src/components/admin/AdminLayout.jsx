@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { LogOut, Store } from "lucide-react";
-import { adminToken } from "@/lib/adminApi";
+import { useAdminLogout } from "@/api/admin.js";
+import { notify } from "@/lib/toast.js";
 
 function AdminMark() {
   return (
@@ -13,8 +14,10 @@ function AdminMark() {
 
 export default function AdminLayout({ admin, children }) {
   const navigate = useNavigate();
+  const clearSession = useAdminLogout();
   const logout = () => {
-    adminToken.clear();
+    clearSession();
+    notify.info("You're logged out.");
     navigate("/admin", { replace: true });
   };
 

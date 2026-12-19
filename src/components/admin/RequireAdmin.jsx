@@ -1,36 +1,22 @@
-import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
-import { adminApi, adminToken } from "@/lib/adminApi";
+import { adminToken, useAdminMe } from "@/api/admin.js";
 import Spinner from "@/components/common/Spinner.jsx";
 
 // Lets admin pages render only after the server confirms the stored token belongs to an admin.
 export default function RequireAdmin() {
-  const [state, setState] = useState(() => (adminToken.get() ? { status: "checking" } : { status: "out" }));
+  const hasToken = Boolean(adminToken.get());
+  const me = useAdminMe({ enabled: hasToken });
 
-  useEffect(() => {
-    if (state.status !== "checking") return;
-    let cancelled = false;
-    adminApi
-      .me()
-      .then(({ admin }) => !cancelled && setState({ status: "in", admin }))
-      .catch((err) => {
-        if (cancelled) return;
-        // Drop the token on any failure so the login page doesn't bounce straight back here.
-        adminToken.clear();
-        setState({ status: "out", message: err.message });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [state.status]);
-
-  if (state.status === "checking") {
+  // Check the error first: a rejected token has just been cleared, and the reason must go with the redirect.
+  // useAdminMe has dropped the token; the login page shows the reason as a toast.
+  if (me.isError) return <Navigate to="/admin" replace state={{ message: me.error.message }} />;
+  if (!hasToken) return <Navigate to="/admin" replace />;
+  if (me.isPending) {
     return (
       <div className="grid min-h-screen place-items-center bg-surface">
         <Spinner color="border-brand" />
       </div>
     );
   }
-  if (state.status === "out") return <Navigate to="/admin" replace state={{ message: state.message }} />;
-  return <Outlet context={{ admin: state.admin }} />;
+  return <Outlet context={{ admin: me.data.admin }} />;
 }

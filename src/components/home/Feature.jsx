@@ -9,7 +9,7 @@ export default function Feature({ tone = "accent", title, body, actions = [], im
 
   return (
     <Section tone={tone} spacing="none" className="overflow-hidden" labelledBy="feature-heading">
-      <div className="container-x grid items-center gap-14 py-20 lg:grid-cols-[1fr_1.1fr] lg:py-28">
+      <div className="container-x grid items-center gap-10 py-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:py-16">
         <Reveal className="max-w-lg">
           <h2 id="feature-heading" className="text-[clamp(2.4rem,4.6vw,3.75rem)]">
             {title}

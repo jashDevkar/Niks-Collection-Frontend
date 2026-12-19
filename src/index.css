@@ -263,9 +263,9 @@
     transform: none;
   }
 
-  /* Category tiles: jharokha (window) arch */
-  .arch {
-    border-radius: 999px 999px 0.5rem 0.5rem;
+  /* Carousel arrows (components/common/Carousel.jsx) */
+  .carousel-arrow {
+    @apply absolute z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-[0_6px_18px_-6px_rgb(0_0_0/0.25)] transition-colors duration-200 hover:border-brand hover:bg-brand hover:text-white;
   }
 }
 
@@ -423,6 +423,91 @@
   }
 }
 
+/* Two sections in a row on the same background (and no dividing line) would stack both
+   paddings into one big gap; the second one drops its top padding instead. */
+section[data-tone="plain"] + section[data-tone="plain"]:not([data-divider]),
+section[data-tone="surface"] + section[data-tone="surface"]:not([data-divider]) {
+  padding-top: 0;
+}
+
+/* Product tiles: "Add to cart" bar slides up over the photo where there's a mouse;
+   touch screens get the round button instead (components/product/ProductCard.jsx). */
+.tile-quickadd {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile-quickadd {
+    display: block;
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.25s ease,
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .product-tile:hover .tile-quickadd,
+  .product-tile:focus-within .tile-quickadd {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .tile-quickadd-touch {
+    display: none;
+  }
+}
+
+/* Collection tiles: the one-line description opens up on hover where there's a mouse.
+   Touch screens never show it, which keeps the tile clean. */
+.collection-blurb {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .collection-blurb {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.3s ease,
+      margin-top 0.35s ease;
+  }
+  .collection-blurb > * {
+    overflow: hidden;
+  }
+  .group:hover .collection-blurb,
+  .group:focus-visible .collection-blurb {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 0.5rem;
+  }
+}
+
+/* Process: delivery truck on the thread. Position and timing come from Process.jsx. */
+.process-truck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: var(--brand);
+  color: #fff;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent),
+    0 6px 14px -6px rgb(0 0 0 / 0.35);
+  opacity: 0; /* shown by the animation once the thread has drawn in */
+  pointer-events: none;
+}
+.truck-bob {
+  animation: truck-bob 0.45s ease-in-out infinite alternate;
+}
+@keyframes truck-bob {
+  to {
+    translate: 0 -1.5px;
+  }
+}
+
 /* Feature collage: photos float; the tall one slowly zooms */
 .drift {
   animation: drift 9s ease-in-out var(--drift-delay, 0s) infinite;
@@ -463,4 +548,26 @@
 @keyframes kenburns {
   from { transform: scale(1); }
   to { transform: scale(1.09); }
+}
+
+/* Toasts (react-toastify): same font and theme colours as the rest of the site.
+   Set on the container, not :root, because Toastify injects its own :root defaults at runtime. */
+.Toastify {
+  --toastify-font-family: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --toastify-text-color-light: var(--ink);
+  --toastify-color-success: var(--brand);
+  --toastify-color-info: var(--brand);
+  --toastify-color-error: #b42318;
+  --toastify-icon-color-success: var(--brand);
+  --toastify-icon-color-info: var(--brand);
+  --toastify-icon-color-error: #b42318;
+  --toastify-color-progress-success: var(--brand);
+  --toastify-color-progress-info: var(--brand);
+  --toastify-color-progress-error: #b42318;
+  --toastify-toast-bd-radius: 14px;
+}
+.Toastify__toast {
+  border: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.4;
 }

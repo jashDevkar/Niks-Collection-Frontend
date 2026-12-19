@@ -1,141 +1,66 @@
-import { useNavigate } from "react-router";
-import { FcGoogle } from "react-icons/fc";
-import { url } from "@/constants.js"
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
+import { FcGoogle } from "react-icons/fc";
+
 import { login } from "@/store/authSlice.js";
-import { Bounce, toast, ToastContainer } from "react-toastify";
-import Spinner from "@/components/common/Spinner.jsx"
+import { useLogin, useResendOtp } from "@/api/auth.js";
+import { notify } from "@/lib/toast.js";
+import Spinner from "@/components/common/Spinner.jsx";
+
+const isValidEmail = (email) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
 export default function LoginPage() {
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const dispatch = useDispatch();
+  const loginMutation = useLogin();
+  const resendOtp = useResendOtp();
+  const loading = loginMutation.isPending || resendOtp.isPending;
 
+  // Email not verified yet: send a fresh code and go to the code page.
+  const sendToVerification = (userId) =>
+    resendOtp.mutate(
+      { userId },
+      {
+        onSuccess: () => {
+          notify.info("Verify your email to continue. We've sent you a new code.");
+          navigate(`/verify-user?userId=${userId}`);
+        },
+        onError: notify.error,
+      }
+    );
 
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (loading) return;
+    if (!email.trim() || !password) return notify.error("Enter your email and password.");
+    if (!isValidEmail(email.trim())) return notify.error("Enter a valid email address.");
 
-  function isValid(email) {
-    const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return regex.test(email);
-  }
-
-
-
-
-  const handleLogin = async () => {
-    try {
-
-      if (email && password && !loading) {
-
-
-        if (!isValid(email)) {
-          toast.error('In valid email', {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "light",
-            transition: Bounce,
-          });
-          return;
-        }
-
-        setLoading(true);
-        const response = await fetch(`${url}/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email
-            , password
-          })
-        })
-
-
-
-        const responseBody = await response.json();
-
-        if (response.status == 300) {
-
-          const userId = responseBody.user.id;
-
-          setLoading(true);
-
-          const res = await fetch(`${url}/resend-otp`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId })
-          });
-
-          if (res.ok) {
-            toast.success(responseBody.message, { transition: Bounce, });
-            navigate(`/verify-user/?userId=${userId}`);
-          }
-
-        }
-
-        if (response.ok) {
-
-          toast.success(responseBody.message, { transition: Bounce, });
-          dispatch(login({ user:responseBody.user, token: responseBody.token }));
+    loginMutation.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: (data) => {
+          dispatch(login({ user: data.user, token: data.token }));
+          notify.success(`Welcome back, ${data.user.name}!`);
           navigate("/");
-
-        } else {
-          toast.error(responseBody.message, {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "light",
-            transition: Bounce,
-          });
-        }
-
-        setLoading(false);
-
-
+        },
+        onError: (error) => {
+          if (error.status === 300 && error.data.user?.id) return sendToVerification(error.data.user.id);
+          notify.error(error);
+        },
       }
-      else {
-        toast.success("try again later...", { transition: Bounce, });
-      }
-
-
-    } catch (err) {
-      toast.error(err, { transition: Bounce, });
-    }
-    finally {
-      setLoading(false);
-    }
+    );
   };
 
-  const handleGoogleLogin = () => {
-
-    console.log("Google login clicked");
-  };
+  // Placeholder until Google sign-in is built.
+  const handleGoogleLogin = () => notify.info("Google sign-in is coming soon. Use your email for now.");
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Bounce}
-      />
       <div className="w-full max-w-md bg-white shadow-lg rounded-2xl p-8">
 
 
@@ -147,7 +72,7 @@ export default function LoginPage() {
         </p>
 
 
-        <form className="space-y-4">
+        <form onSubmit={handleLogin} noValidate className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Email Address
@@ -174,8 +99,8 @@ export default function LoginPage() {
           </div>
 
           <button
-            type="button"
-            onClick={handleLogin}
+            type="submit"
+            disabled={loading}
             className="w-full bg-pink-600 hover:bg-pink-700 rounded-full text-white font-medium py-2 mt-2  shadow-sm transition items-center flex justify-center"
           >
             {
@@ -199,6 +124,7 @@ export default function LoginPage() {
 
 
         <button
+          type="button"
           onClick={handleGoogleLogin}
           className="w-full flex items-center justify-center border border-gray-300 rounded-lg py-2 hover:bg-gray-50 transition"
         >

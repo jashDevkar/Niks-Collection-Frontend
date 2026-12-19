@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { adminApi, adminToken } from "@/lib/adminApi";
+import { adminToken, useAdminLogin, useAdminLogout } from "@/api/admin.js";
+import { notify } from "@/lib/toast.js";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import AdminLayout from "@/components/admin/AdminLayout.jsx";
 import Field from "@/components/admin/Field.jsx";
@@ -12,32 +13,38 @@ export default function AdminLogin() {
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // A message passed back by the dashboard guard, e.g. an expired session.
-  const [error, setError] = useState(location.state?.message ?? "");
-  const [busy, setBusy] = useState(false);
+  const login = useAdminLogin();
+  const clearSession = useAdminLogout();
 
   // Already logged in on this device: go straight to the dashboard.
   useEffect(() => {
     if (adminToken.get()) navigate("/admin/dashboard", { replace: true });
   }, [navigate]);
 
-  const submit = async (e) => {
+  // A message passed back by the dashboard guard, e.g. an expired session. Show it once.
+  const guardMessage = location.state?.message;
+  useEffect(() => {
+    if (!guardMessage) return;
+    notify.error(guardMessage);
+    clearSession(); // forget the failed session check so the message can't come back on a later visit
+    navigate(location.pathname, { replace: true, state: null });
+  }, [guardMessage, location.pathname, navigate, clearSession]);
+
+  const submit = (e) => {
     e.preventDefault();
-    if (busy) return;
-    setError("");
-    if (!email.trim() || !password) {
-      setError("Enter your email and password.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const { token } = await adminApi.login(email, password);
-      adminToken.set(token);
-      navigate("/admin/dashboard", { replace: true });
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+    if (login.isPending) return;
+    if (!email.trim() || !password) return notify.error("Enter your email and password.");
+
+    login.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: ({ admin }) => {
+          notify.success(`Welcome back, ${admin.name}.`);
+          navigate("/admin/dashboard", { replace: true });
+        },
+        onError: notify.error,
+      }
+    );
   };
 
   return (
@@ -70,14 +77,8 @@ export default function AdminLogin() {
             </Field>
           </div>
 
-          {error && (
-            <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
-              {error}
-            </p>
-          )}
-
-          <button type="submit" disabled={busy} className="btn btn-primary mt-6 w-full disabled:opacity-60">
-            {busy ? "Checking…" : "Log in"}
+          <button type="submit" disabled={login.isPending} className="btn btn-primary mt-6 w-full disabled:opacity-60">
+            {login.isPending ? "Checking…" : "Log in"}
           </button>
         </form>
       </div>

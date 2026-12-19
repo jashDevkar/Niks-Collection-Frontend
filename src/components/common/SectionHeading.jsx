@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import Reveal from "./Reveal.jsx";
 
-export default function SectionHeading({ id, title, intro, action, className = "mb-10" }) {
+export default function SectionHeading({ id, title, intro, action, className = "mb-7 lg:mb-8" }) {
   return (
     <Reveal className={`flex flex-wrap items-end justify-between gap-x-10 gap-y-4 ${className}`}>
       <div className="max-w-2xl">

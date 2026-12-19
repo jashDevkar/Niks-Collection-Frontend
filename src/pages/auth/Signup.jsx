@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useDispatch } from "react-redux";
-import { Bounce, ToastContainer, toast } from "react-toastify";
-import { url } from "@/constants.js";
+
+import { useSignup } from "@/api/auth.js";
+import { notify } from "@/lib/toast.js";
 import Spinner from "@/components/common/Spinner.jsx";
 
 export default function SignupPage() {
     const navigate = useNavigate();
-    const dispatch = useDispatch();
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [acceptedTerms, setAcceptedTerms] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const signup = useSignup();
+    const loading = signup.isPending;
 
     // Inside component
     const isFormValid =
@@ -39,70 +39,49 @@ export default function SignupPage() {
         return regex.test(password);
     }
 
-    const handleSignup = async () => {
+    const handleSignup = (e) => {
+        e?.preventDefault();
+        if (loading) return;
         if (!name || !email || !password || !confirmPassword) {
-            toast.error("All fields are required", { transition: Bounce });
+            notify.error("All fields are required");
             return;
         }
 
         if (!isValidEmail(email)) {
-            toast.error("Invalid email address", { transition: Bounce });
+            notify.error("Invalid email address");
             return;
         }
 
         if (!isStrongPassword(password)) {
-            toast.error(
-                "Password must be at least 8 chars long, include 1 uppercase, 1 number & 1 special character",
-                { transition: Bounce }
-            );
+            notify.error(
+                "Password must be at least 8 chars long, include 1 uppercase, 1 number & 1 special character");
             return;
         }
 
         if (password !== confirmPassword) {
-            toast.error("Passwords do not match", { transition: Bounce });
+            notify.error("Passwords do not match");
             return;
         }
 
         if (!acceptedTerms) {
-            toast.error("You must accept the Terms & Privacy Policy", {
-                transition: Bounce,
-            });
+            notify.error("You must accept the Terms & Privacy Policy");
             return;
         }
 
-        try {
-            setLoading(true);
-
-            const res = await fetch(`${url}/signup`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password }),
-            });
-
-            const data = await res.json();
-
-            
-
-            if (res.ok) {
-                toast.success("We've sent an OTP to your email.", { transition: Bounce });
-          
-                navigate(`/verify-user?userId=${data.userId}`);
-            } else {
-                toast.error(data.message || "Registration failed", {
-                    transition: Bounce,
-                });
+        signup.mutate(
+            { name: name.trim(), email: email.trim(), password },
+            {
+                onSuccess: (data) => {
+                    notify.success("We've sent a 6-digit code to your email.");
+                    navigate(`/verify-user?userId=${data.userId}`);
+                },
+                onError: notify.error,
             }
-        } catch (err) {
-            console.error(err);
-            toast.error("Something went wrong!", { transition: Bounce });
-        } finally {
-            setLoading(false);
-        }
+        );
     };
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-            <ToastContainer theme="light" transition={Bounce} />
 
             <div className="w-full max-w-md bg-white shadow-lg rounded-2xl p-8 mt-20">
                 {/* Brand */}
@@ -112,7 +91,7 @@ export default function SignupPage() {
                 </p>
 
                 {/* Signup Form */}
-                <form className="space-y-4">
+                <form onSubmit={handleSignup} noValidate className="space-y-4">
                     {/* Full Name */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
@@ -200,8 +179,7 @@ export default function SignupPage() {
 
                     {/* Submit Button */}
                     <button
-                        type="button"
-                        onClick={handleSignup}
+                        type="submit"
                         disabled={!isFormValid || loading}
                         className={`w-full rounded-full text-white font-medium py-2 mt-2 shadow-sm transition flex justify-center items-center 
                         ${isFormValid && !loading ? "bg-pink-600 hover:bg-pink-700" : "bg-gray-400 cursor-not-allowed"}

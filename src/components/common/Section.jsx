@@ -9,10 +9,12 @@ const TONES = {
 };
 
 export default function Section({ tone = "plain", divider = false, spacing = "default", labelledBy, className = "", children }) {
-  const pad = spacing === "none" ? "" : spacing === "tight" ? "py-14 lg:py-20" : "py-20 lg:py-28";
+  const pad = spacing === "none" ? "" : spacing === "tight" ? "py-8 lg:py-10" : "py-12 lg:py-16";
   return (
     <section
       aria-labelledby={labelledBy}
+      data-tone={tone}
+      data-divider={divider || undefined}
       className={`${TONES[tone] ?? TONES.plain} ${divider ? "border-t border-line" : ""} ${pad} ${className}`}
     >
       {children}

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
-import { adminApi, assetUrl } from "@/lib/adminApi";
+import { assetUrl, useDeleteUpload, useUploadImages } from "@/api/admin.js";
+import { notify } from "@/lib/toast.js";
 
 const MAX = 6;
 const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -9,11 +10,15 @@ const ACCEPT = "image/jpeg,image/png,image/webp";
 // For now the server keeps them in a temp folder; switching to cloud storage won't change this component.
 export default function ImageUploader({ value, onChange, error }) {
   const input = useRef(null);
-  const [uploading, setUploading] = useState(0);
+  // Hint under the picker for files it can't take (wrong type, too many). Upload failures are toasts.
   const [message, setMessage] = useState("");
   const [dragging, setDragging] = useState(false);
+  const upload = useUploadImages();
+  const deleteUpload = useDeleteUpload();
+  const uploading = upload.isPending ? upload.variables.length : 0;
 
-  const add = async (fileList) => {
+  const add = (fileList) => {
+    if (upload.isPending) return;
     setMessage("");
     const files = Array.from(fileList).filter((f) => ACCEPT.includes(f.type));
     if (!files.length) {
@@ -28,21 +33,18 @@ export default function ImageUploader({ value, onChange, error }) {
     const batch = files.slice(0, room);
     if (files.length > room) setMessage(`Only the first ${room} were added. Products can have up to ${MAX} photos.`);
 
-    setUploading(batch.length);
-    try {
-      const { files: saved } = await adminApi.uploadImages(batch);
-      onChange([...value, ...saved.map((f) => f.path)]);
-    } catch (err) {
-      setMessage(err.message);
-    } finally {
-      setUploading(0);
-      if (input.current) input.current.value = "";
-    }
+    upload.mutate(batch, {
+      onSuccess: ({ files: saved }) => onChange([...value, ...saved.map((f) => f.path)]),
+      onError: notify.error,
+      onSettled: () => {
+        if (input.current) input.current.value = "";
+      },
+    });
   };
 
   const remove = (path) => {
     onChange(value.filter((p) => p !== path));
-    adminApi.deleteUpload(path).catch(() => {}); // best effort: an orphaned temp file is harmless
+    deleteUpload.mutate(path); // best effort: an orphaned temp file is harmless, so no message on failure
   };
 
   const full = value.length >= MAX;

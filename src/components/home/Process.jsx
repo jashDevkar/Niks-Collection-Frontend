@@ -1,8 +1,140 @@
+import { useEffect, useRef } from "react";
+import { Truck } from "lucide-react";
+
 import Section from "../common/Section.jsx";
 import Reveal from "../common/Reveal.jsx";
 
-// Numbered steps strung on a thread that draws itself in when scrolled into view.
+const TRUCK = 36; // px, matches h-9 w-9 on the badge
+const GAP = 10; // px between a step's bead and the parked truck
+const FADE = 350;
+const WAIT = 1500; // time parked at each step
+const DRIVE = 1100; // time between steps
+const REST = 700; // pause before the next lap
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Drives the truck along the thread: it parks after each step (lighting up that step's bead),
+// then drives off the end and starts over. Horizontal from 768px up, downwards on phones.
+// Positions are measured from the real beads, so it lines up at any width.
+function useTruckRoute(listRef, truckRef) {
+  useEffect(() => {
+    const list = listRef.current;
+    const truck = truckRef.current;
+    if (!list || !truck) return;
+    let animations = [];
+    let frame = 0;
+    let startTimer = 0;
+
+    const build = () => {
+      animations.forEach((a) => a.cancel());
+      animations = [];
+      const beads = [...list.querySelectorAll(".process-bead")];
+      if (!beads.length) return;
+
+      const horizontal = window.matchMedia("(min-width: 768px)").matches;
+      const box = list.getBoundingClientRect();
+      const span = (el) => {
+        const b = el.getBoundingClientRect();
+        return horizontal ? [b.left - box.left, b.right - box.left] : [b.top - box.top, b.bottom - box.top];
+      };
+      const beadSize = beads[0].offsetWidth;
+      const cross = beadSize / 2 - TRUCK / 2; // centre the truck on the thread
+      const at = (pos) => (horizontal ? `translate(${pos}px, ${cross}px)` : `translate(${cross}px, ${pos}px)`);
+      const stops = beads.map((b) => span(b)[1] + GAP);
+      const end = (horizontal ? box.width : box.height) - TRUCK;
+
+      if (reducedMotion()) {
+        // No movement: the truck waits at the last step.
+        truck.style.transform = at(stops.at(-1));
+        truck.style.opacity = "1";
+        return;
+      }
+
+      // Build one lap as a timeline in ms, then turn it into keyframe offsets.
+      const frames = [];
+      const beadWindows = [];
+      let t = 0;
+      frames.push({ t, pos: stops[0], opacity: 0 });
+      t += FADE;
+      stops.forEach((pos, i) => {
+        if (i > 0) t += DRIVE;
+        frames.push({ t, pos, opacity: 1, easing: "ease-in-out" });
+        beadWindows.push([t, t + WAIT]);
+        t += WAIT;
+        frames.push({ t, pos, opacity: 1, easing: "ease-in" });
+      });
+      t += DRIVE;
+      frames.push({ t: t - FADE, pos: end - (end - stops.at(-1)) * 0.25, opacity: 1 });
+      frames.push({ t, pos: end, opacity: 0 });
+      t += REST;
+      frames.push({ t, pos: end, opacity: 0 });
+      const lap = t;
+
+      animations.push(
+        truck.animate(
+          frames.map((f) => ({ offset: f.t / lap, transform: at(f.pos), opacity: f.opacity, easing: f.easing ?? "linear" })),
+          { duration: lap, iterations: Infinity }
+        )
+      );
+
+      // Light up each bead while the truck is parked beside it.
+      const css = getComputedStyle(list);
+      const lit = { backgroundColor: css.getPropertyValue("--brand").trim(), color: "#fff" };
+      const unlit = { backgroundColor: "#fff", color: css.getPropertyValue("--brand").trim() };
+      beads.forEach((bead, i) => {
+        const [from, to] = beadWindows[i];
+        animations.push(
+          bead.animate(
+            [
+              { offset: 0, ...unlit },
+              { offset: Math.max(0, from - 150) / lap, ...unlit },
+              { offset: from / lap, ...lit },
+              { offset: to / lap, ...lit },
+              { offset: Math.min(lap, to + 250) / lap, ...unlit },
+              { offset: 1, ...unlit },
+            ],
+            { duration: lap, iterations: Infinity }
+          )
+        );
+      });
+    };
+
+    const rebuild = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(build);
+    };
+
+    // Start once the thread has drawn in (Reveal sets data-shown), then follow size changes.
+    const startWhenShown = () => {
+      if (list.dataset.shown !== "true") return;
+      mutation.disconnect();
+      startTimer = setTimeout(() => {
+        build();
+        resize.observe(list);
+      }, 1700);
+    };
+    const resize = new ResizeObserver(rebuild);
+    const mutation = new MutationObserver(startWhenShown);
+    mutation.observe(list, { attributes: true, attributeFilter: ["data-shown"] });
+    startWhenShown();
+
+    return () => {
+      mutation.disconnect();
+      resize.disconnect();
+      clearTimeout(startTimer);
+      cancelAnimationFrame(frame);
+      animations.forEach((a) => a.cancel());
+    };
+  }, [listRef, truckRef]);
+}
+
+// Numbered steps strung on a thread that draws itself in when scrolled into view,
+// with a delivery truck travelling along it.
 export default function Process({ title, steps = [], tone }) {
+  const listRef = useRef(null);
+  const truckRef = useRef(null);
+  useTruckRoute(listRef, truckRef);
+
   return (
     <Section tone={tone} labelledBy="process-heading">
       <div className="container-x">
@@ -11,7 +143,7 @@ export default function Process({ title, steps = [], tone }) {
             {title}
           </h2>
         </Reveal>
-        <Reveal as="ol" className="process relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8" style={{ "--n": steps.length }}>
+        <Reveal ref={listRef} as="ol" className="process relative mt-9 grid gap-10 md:grid-cols-3 md:gap-8" style={{ "--n": steps.length }}>
           <span aria-hidden="true" className="process-thread" />
           {steps.map((s, i) => (
             <li key={s.title} className="relative flex gap-5 md:block" style={{ "--i": i }}>
@@ -24,6 +156,9 @@ export default function Process({ title, steps = [], tone }) {
               </div>
             </li>
           ))}
+          <span ref={truckRef} aria-hidden="true" className="process-truck">
+            <Truck className="truck-bob h-[1.15rem] w-[1.15rem]" strokeWidth={2.2} />
+          </span>
         </Reveal>
       </div>
     </Section>

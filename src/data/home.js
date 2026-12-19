@@ -67,8 +67,9 @@ export const homeSections = [
     type: "featured",
     title: "Featured pieces",
     intro: "A few favourites from each collection.",
-    action: { label: "Shop everything", href: "/shop" },
-    limit: 8,
+    // Button under the grid. With a collection tab picked it reads "View all <collection>".
+    viewAll: { label: "View all products", href: "/shop" },
+    limit: 10, // two rows of five on large screens
   },
 
   {
