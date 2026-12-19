@@ -1,0 +1,21 @@
+// Page section with consistent spacing and a colour tone from the active theme (see src/index.css).
+const TONES = {
+  plain: "bg-white text-ink",
+  surface: "bg-surface text-ink",
+  accent: "bg-accent text-white",
+  brand: "bg-brand text-white",
+  hero: "bg-hero text-hero-ink",
+  ink: "bg-ink text-white",
+};
+
+export default function Section({ tone = "plain", divider = false, spacing = "default", labelledBy, className = "", children }) {
+  const pad = spacing === "none" ? "" : spacing === "tight" ? "py-14 lg:py-20" : "py-20 lg:py-28";
+  return (
+    <section
+      aria-labelledby={labelledBy}
+      className={`${TONES[tone] ?? TONES.plain} ${divider ? "border-t border-line" : ""} ${pad} ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
