@@ -6,6 +6,7 @@ import useDocumentTitle from "@/hooks/useDocumentTitle";
 import AdminLayout from "@/components/admin/AdminLayout.jsx";
 import Field from "@/components/admin/Field.jsx";
 import { inputClass } from "@/components/admin/inputClass.js";
+import PasswordInput from "@/components/common/PasswordInput.jsx";
 
 export default function AdminLogin() {
   useDocumentTitle("Admin login");
@@ -66,9 +67,8 @@ export default function AdminLogin() {
               />
             </Field>
             <Field id="admin-password" label="Password">
-              <input
+              <PasswordInput
                 id="admin-password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

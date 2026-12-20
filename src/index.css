@@ -480,31 +480,48 @@ section[data-tone="surface"] + section[data-tone="surface"]:not([data-divider]) 
   }
 }
 
-/* Process: delivery truck on the thread. Position and timing come from Process.jsx. */
+/* Process: delivery truck driving on the thread. Position, timing and wheel turns come from Process.jsx. */
 .process-truck {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 9999px;
-  background: var(--brand);
-  color: #fff;
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent),
-    0 6px 14px -6px rgb(0 0 0 / 0.35);
+  width: 56px; /* TRUCK_W */
+  height: 30px; /* TRUCK_H */
   opacity: 0; /* shown by the animation once the thread has drawn in */
   pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.18));
 }
-.truck-bob {
-  animation: truck-bob 0.45s ease-in-out infinite alternate;
+/* Thread running down the page (phones): the truck turns to face down, wheels against the thread. */
+.process-truck[data-axis="y"] {
+  width: 30px;
+  height: 56px;
+}
+.process-truck[data-axis="y"] > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform: translateX(30px) rotate(90deg); /* front points down, wheels on the left */
+}
+/* The truck passes behind the numbered beads rather than over them. */
+.process-bead {
+  z-index: 2;
+}
+.truck-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* A little suspension bounce while the engine runs; off when parked for reduced motion. */
+.truck-body {
+  animation: truck-bob 0.38s ease-in-out infinite alternate;
+}
+.process-truck[data-parked="true"] .truck-body {
+  animation: none;
 }
 @keyframes truck-bob {
   to {
-    translate: 0 -1.5px;
+    translate: 0 -0.7px;
   }
 }
 

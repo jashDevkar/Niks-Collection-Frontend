@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
-import { Truck } from "lucide-react";
 
 import Section from "../common/Section.jsx";
 import Reveal from "../common/Reveal.jsx";
 
-const TRUCK = 36; // px, matches h-9 w-9 on the badge
+// Truck size in px (the SVG's viewBox is drawn 1:1). Wheels: radius 5, bottoms at y = 30.
+const TRUCK_W = 56;
+const TRUCK_H = 30;
+const WHEEL_R = 5;
+const DEG_PER_PX = 360 / (2 * Math.PI * WHEEL_R); // wheel turn per pixel driven, so it rolls without skidding
 const GAP = 10; // px between a step's bead and the parked truck
 const FADE = 350;
 const WAIT = 1500; // time parked at each step
@@ -13,9 +16,11 @@ const REST = 700; // pause before the next lap
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Drives the truck along the thread: it parks after each step (lighting up that step's bead),
-// then drives off the end and starts over. Horizontal from 768px up, downwards on phones.
-// Positions are measured from the real beads, so it lines up at any width.
+// Drives the truck along the thread, wheels on the line: it parks after each step (lighting up
+// that step's bead), then drives off the end and starts over. The wheels turn by exactly the
+// distance driven and stop while parked. Horizontal from 768px up; on phones the thread runs
+// down the page, so the truck turns to face down and drives down it.
+// Positions are measured from the real beads and thread, so it lines up at any width.
 function useTruckRoute(listRef, truckRef) {
   useEffect(() => {
     const list = listRef.current;
@@ -37,16 +42,21 @@ function useTruckRoute(listRef, truckRef) {
         const b = el.getBoundingClientRect();
         return horizontal ? [b.left - box.left, b.right - box.left] : [b.top - box.top, b.bottom - box.top];
       };
-      const beadSize = beads[0].offsetWidth;
-      const cross = beadSize / 2 - TRUCK / 2; // centre the truck on the thread
+      // Sit the wheels on the thread: on top of it when it runs across, beside it when it runs down.
+      truck.dataset.axis = horizontal ? "x" : "y";
+      const thread = list.querySelector(".process-thread").getBoundingClientRect();
+      const cross = horizontal ? thread.top - box.top - TRUCK_H : thread.right - box.left;
       const at = (pos) => (horizontal ? `translate(${pos}px, ${cross}px)` : `translate(${cross}px, ${pos}px)`);
       const stops = beads.map((b) => span(b)[1] + GAP);
-      const end = (horizontal ? box.width : box.height) - TRUCK;
+      const end = (horizontal ? box.width : box.height) - TRUCK_W;
+      const wheels = [...truck.querySelectorAll(".truck-wheel")];
+      const spin = (pos) => `rotate(${(pos - stops[0]) * DEG_PER_PX}deg)`;
 
       if (reducedMotion()) {
         // No movement: the truck waits at the last step.
         truck.style.transform = at(stops.at(-1));
         truck.style.opacity = "1";
+        truck.dataset.parked = "true";
         return;
       }
 
@@ -74,6 +84,15 @@ function useTruckRoute(listRef, truckRef) {
         truck.animate(
           frames.map((f) => ({ offset: f.t / lap, transform: at(f.pos), opacity: f.opacity, easing: f.easing ?? "linear" })),
           { duration: lap, iterations: Infinity }
+        )
+      );
+      // Same keyframe times and easing as the truck, so the wheels roll in step with it.
+      wheels.forEach((wheel) =>
+        animations.push(
+          wheel.animate(
+            frames.map((f) => ({ offset: f.t / lap, transform: spin(f.pos), easing: f.easing ?? "linear" })),
+            { duration: lap, iterations: Infinity }
+          )
         )
       );
 
@@ -128,6 +147,37 @@ function useTruckRoute(listRef, truckRef) {
   }, [listRef, truckRef]);
 }
 
+// Side view of a small delivery van, facing right. 56 × 30, wheels resting on the bottom edge.
+function DeliveryTruck() {
+  const wheel = (cx) => (
+    <g className="truck-wheel" key={cx}>
+      <circle cx={cx} cy={25} r={WHEEL_R} fill="var(--ink)" />
+      <circle cx={cx} cy={25} r={2.6} fill="#f4f4f2" />
+      {/* spokes, so the turning is visible */}
+      <path d={`M${cx - 2.6} 25h5.2M${cx} ${25 - 2.6}v5.2`} stroke="var(--ink)" strokeWidth={0.9} />
+      <circle cx={cx} cy={25} r={0.9} fill="var(--ink)" />
+    </g>
+  );
+  return (
+    <svg viewBox={`0 0 ${TRUCK_W} ${TRUCK_H}`} width={TRUCK_W} height={TRUCK_H} className="block overflow-visible">
+      <g className="truck-body">
+        {/* cargo box with a gold thread stripe */}
+        <rect x={1} y={2} width={33} height={19} rx={2.5} fill="var(--brand)" />
+        <path d="M5 14.5h25" stroke="var(--gold)" strokeWidth={1.4} strokeDasharray="2.4 1.6" strokeLinecap="round" />
+        {/* cab */}
+        <path d="M35 7.5h9.6c1 0 1.9.5 2.4 1.3l4.6 6.6c.3.5.4 1 .4 1.5V21H35z" fill="var(--brand-deep)" />
+        <path d="M37.5 9.8h6.6c.5 0 .9.2 1.2.6l3.2 4.6h-11z" fill="var(--brand-soft)" />
+        {/* headlight and bumper */}
+        <rect x={50.6} y={16.6} width={2.4} height={1.8} rx={0.6} fill="var(--gold-light)" />
+        <rect x={34} y={20} width={20} height={2.2} rx={1} fill="var(--ink)" />
+        <rect x={0.5} y={20} width={8} height={2.2} rx={1} fill="var(--ink)" />
+      </g>
+      {wheel(12)}
+      {wheel(43)}
+    </svg>
+  );
+}
+
 // Numbered steps strung on a thread that draws itself in when scrolled into view,
 // with a delivery truck travelling along it.
 export default function Process({ title, steps = [], tone }) {
@@ -157,7 +207,7 @@ export default function Process({ title, steps = [], tone }) {
             </li>
           ))}
           <span ref={truckRef} aria-hidden="true" className="process-truck">
-            <Truck className="truck-bob h-[1.15rem] w-[1.15rem]" strokeWidth={2.2} />
+            <DeliveryTruck />
           </span>
         </Reveal>
       </div>

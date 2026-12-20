@@ -7,6 +7,7 @@ import { login } from "@/store/authSlice.js";
 import { useLogin, useResendOtp } from "@/api/auth.js";
 import { notify } from "@/lib/toast.js";
 import Spinner from "@/components/common/Spinner.jsx";
+import PasswordInput from "@/components/common/PasswordInput.jsx";
 
 const isValidEmail = (email) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
@@ -30,7 +31,11 @@ export default function LoginPage() {
           notify.info("Verify your email to continue. We've sent you a new code.");
           navigate(`/verify-user?userId=${userId}`);
         },
-        onError: notify.error,
+        onError: (error) => {
+          notify.error(error);
+          // The code email failed (502): still go to the code page, which has Resend.
+          if (error.status === 502) navigate(`/verify-user?userId=${userId}`);
+        },
       }
     );
 
@@ -90,12 +95,14 @@ export default function LoginPage() {
             <label className="block text-sm font-medium text-gray-700">
               Password
             </label>
-            <input
-              onChange={(e) => setPassword(e.target.value)}
-              type="password"
-              placeholder="••••••••"
-              className="mt-1 w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-pink-600"
-            />
+            <div className="mt-1">
+              <PasswordInput
+                autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-pink-600"
+              />
+            </div>
           </div>
 
           <button
