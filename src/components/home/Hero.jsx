@@ -30,8 +30,8 @@ export default function Hero({ headline, body, actions = [], note, medallions = 
       <div aria-hidden="true" className="hero-glow absolute inset-0" />
       <div className="container-x relative grid items-center gap-10 pb-12 pt-14 lg:grid-cols-[1fr_1.08fr] lg:gap-6 lg:pb-16 lg:pt-10">
         <div className="max-w-xl">
-          <h1 className="hero-in text-[clamp(3.1rem,7.2vw,6.1rem)] leading-[0.98] text-hero-ink">{headline}</h1>
-          <p className="hero-in mt-6 max-w-[34rem] text-lg leading-relaxed text-hero-muted" style={{ "--in-delay": "120ms" }}>
+          <h1 className="hero-in text-[clamp(2.25rem,5.2vw,4.25rem)] leading-[1.04] text-hero-ink">{headline}</h1>
+          <p className="hero-in mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed text-hero-muted" style={{ "--in-delay": "120ms" }}>
             {body}
           </p>
           <div className="hero-in mt-8 flex flex-wrap gap-3" style={{ "--in-delay": "220ms" }}>

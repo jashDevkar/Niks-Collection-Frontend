@@ -17,9 +17,9 @@ export default function AdminLogin() {
   const login = useAdminLogin();
   const clearSession = useAdminLogout();
 
-  // Already logged in on this device: go straight to the dashboard.
+  // Already logged in on this device: go straight to the products.
   useEffect(() => {
-    if (adminToken.get()) navigate("/admin/dashboard", { replace: true });
+    if (adminToken.get()) navigate("/admin/products", { replace: true });
   }, [navigate]);
 
   // A message passed back by the dashboard guard, e.g. an expired session. Show it once.
@@ -41,7 +41,7 @@ export default function AdminLogin() {
       {
         onSuccess: ({ admin }) => {
           notify.success(`Welcome back, ${admin.name}.`);
-          navigate("/admin/dashboard", { replace: true });
+          navigate("/admin/products", { replace: true });
         },
         onError: notify.error,
       }
@@ -52,7 +52,7 @@ export default function AdminLogin() {
     <AdminLayout>
       <div className="container-x grid min-h-[calc(100vh-4rem)] place-items-center py-12">
         <form onSubmit={submit} noValidate className="w-full max-w-sm rounded-2xl border border-line bg-white p-8">
-          <h1 className="text-[2.2rem]">Admin login</h1>
+          <h1 className="text-[1.75rem]">Admin login</h1>
           <p className="mt-2 text-ink-soft">For shop staff. Customers log in from the shop.</p>
 
           <div className="mt-7 space-y-4">

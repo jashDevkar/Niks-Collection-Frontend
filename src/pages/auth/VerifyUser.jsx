@@ -124,7 +124,7 @@ export default function OtpVerificationPage() {
                     ) : (
                         <span
                             onClick={handleResendOtp}
-                            className="text-blue-600 hover:underline cursor-pointer"
+                            className="font-medium text-brand hover:underline cursor-pointer"
                         >
                             Resend OTP
                         </span>

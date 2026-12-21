@@ -52,6 +52,8 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  // Once the page has scrolled, a shadow separates the bar from white sections under it.
+  const [scrolled, setScrolled] = useState(false);
   const searchRef = useRef(null);
   const accountRef = useRef(null);
 
@@ -62,6 +64,26 @@ export default function Navbar() {
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // While the phone menu is open: the page behind is dimmed and doesn't scroll; Escape closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -86,72 +108,87 @@ export default function Navbar() {
     navigate("/login");
   };
 
+  const raised = scrolled || menuOpen || searchOpen;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <div className="container-x flex h-[4.5rem] items-center gap-4">
-        <button
-          className={`${iconBtn} -ml-2 lg:hidden`}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-
-        <Wordmark className="max-lg:mx-auto max-lg:translate-x-5" />
-
-        <nav aria-label="Categories" className="ml-10 hidden lg:block">
-            <NavLinks
-              className="flex items-center gap-7"
-              itemClass="text-[0.95rem] font-medium text-ink transition-colors hover:text-brand"
-            />
-        </nav>
-
-        <div className="ml-auto flex items-center gap-0.5 lg:ml-auto">
+    <>
+      {menuOpen && (
+        // Outside <header>: its backdrop-blur would otherwise confine this fixed layer to the header.
+        <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          className="fixed inset-0 z-30 animate-[fade_.18s_ease-out] bg-ink/45 lg:hidden"
+        />
+      )}
+      <header
+        className={`sticky top-0 z-40 border-b border-line transition-shadow duration-200 ${
+          menuOpen ? "bg-white" : "bg-white/95 backdrop-blur"
+        } ${raised ? "shadow-[0_8px_24px_-14px_rgb(0_0_0/0.35)]" : ""}`}
+      >
+        <div className="container-x flex h-[4.5rem] items-center gap-4">
           <button
-            className={iconBtn}
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            onClick={() => setSearchOpen((v) => !v)}
+            className={`${iconBtn} -ml-2 lg:hidden`}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
           >
-            <Search className="h-5 w-5" />
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link to="/shop?saved=1" className={`${iconBtn} max-sm:hidden`} aria-label={`Saved pieces (${savedCount})`}>
-            <Heart className="h-5 w-5" />
-            <Count n={savedCount} />
-          </Link>
+          <Wordmark className="max-lg:mx-auto max-lg:translate-x-5" />
 
-          <div className="relative max-lg:hidden" ref={accountRef}>
-            {isAuthenticated ? (
-              <>
-                <button
-                  className={iconBtn}
-                  aria-label="Account"
-                  aria-expanded={accountOpen}
-                  onClick={() => setAccountOpen((v) => !v)}
-                >
-                  <User className="h-5 w-5" />
-                </button>
-                {accountOpen && (
-                  <div className="absolute right-0 top-12 w-60 animate-[drop_.18s_ease-out] rounded-xl border border-line bg-white p-2 shadow-[0_20px_40px_-20px_rgb(42_20_33/0.35)]">
-                    <p className="truncate px-3 pb-2 pt-1 text-sm text-ink-soft">{user?.email}</p>
-                    <Link
-                      to="/shop?saved=1"
-                      onClick={() => setAccountOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-sm hover:bg-surface"
-                    >
-                      Saved pieces
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm text-brand hover:bg-surface"
-                    >
-                      Log out
-                    </button>
-                  </div>
-                )}
-              </>
+          <nav aria-label="Categories" className="ml-10 hidden lg:block">
+              <NavLinks
+                className="flex items-center gap-7"
+                itemClass="text-[0.95rem] font-medium text-ink transition-colors hover:text-brand"
+              />
+          </nav>
+
+          <div className="ml-auto flex items-center gap-0.5 lg:ml-auto">
+            <button
+              className={iconBtn}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((v) => !v)}
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
+            <Link to="/shop?saved=1" className={`${iconBtn} max-sm:hidden`} aria-label={`Saved pieces (${savedCount})`}>
+              <Heart className="h-5 w-5" />
+              <Count n={savedCount} />
+            </Link>
+
+            <div className="relative max-lg:hidden" ref={accountRef}>
+              {isAuthenticated ? (
+                <>
+                  <button
+                    className={iconBtn}
+                    aria-label="Account"
+                    aria-expanded={accountOpen}
+                    onClick={() => setAccountOpen((v) => !v)}
+                  >
+                    <User className="h-5 w-5" />
+                  </button>
+                  {accountOpen && (
+                    <div className="absolute right-0 top-12 w-60 animate-[drop_.18s_ease-out] rounded-xl border border-line bg-white p-2 shadow-[0_20px_40px_-20px_rgb(42_20_33/0.35)]">
+                      <p className="truncate px-3 pb-2 pt-1 text-sm text-ink-soft">{user?.email}</p>
+                      <Link
+                        to="/shop?saved=1"
+                        onClick={() => setAccountOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm hover:bg-surface"
+                      >
+                        Saved pieces
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full rounded-lg px-3 py-2 text-left text-sm text-brand hover:bg-surface"
+                      >
+                        Log out
+                      </button>
+                    </div>
+                  )}
+    </>
             ) : (
               <Link
                 to="/login"
@@ -197,14 +234,14 @@ export default function Navbar() {
       )}
 
       {menuOpen && (
-        <div className="animate-[drop_.18s_ease-out] border-t border-line bg-white lg:hidden">
+        <div className="max-h-[calc(100dvh-7rem)] animate-[drop_.18s_ease-out] overflow-y-auto border-t border-line bg-white shadow-[0_18px_30px_-16px_rgb(0_0_0/0.4)] lg:hidden">
           <div className="container-x py-4">
               <NavLinks
                 onNavigate={() => setMenuOpen(false)}
                 className="divide-y divide-line"
-                itemClass="block py-3.5 font-display text-2xl text-ink"
+                itemClass="block py-3 text-base font-medium text-ink"
               />
-            <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-[0.95rem]">
+            <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-[0.9375rem] text-ink-soft">
               <Link to="/shop?saved=1" onClick={() => setMenuOpen(false)} className="py-1.5">
                 Saved pieces {savedCount > 0 && `(${savedCount})`}
               </Link>
@@ -225,5 +262,6 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router";
 import { Hand, Truck } from "lucide-react";
 
-import { getCategory, getProduct, productsIn } from "@/data/catalog";
+import { formatDays, getCategory, getProduct, productsIn } from "@/data/catalog";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import NotFound from "./NotFound.jsx";
 import ProductGallery from "@/components/product/ProductGallery.jsx";
@@ -61,13 +61,13 @@ export default function ProductPage() {
                 {product.badge}
               </span>
             )}
-            <h1 className="mt-4 text-[clamp(2.3rem,4vw,3.4rem)]">{product.name}</h1>
+            <h1 className="mt-4 text-[clamp(1.8rem,3vw,2.5rem)]">{product.name}</h1>
             <div className="mt-6">
               <Price product={product} size="lg" />
               <p className="mt-1 text-sm text-ink-soft">Inclusive of all taxes</p>
             </div>
 
-            <p className="mt-6 max-w-prose text-[1.05rem] leading-relaxed">{product.description}</p>
+            <p className="mt-6 max-w-prose text-base leading-relaxed">{product.description}</p>
             <ul className="mt-5 space-y-1.5 text-ink-soft">
               {product.details.map((d) => (
                 <li key={d} className="flex gap-2.5">
@@ -81,7 +81,7 @@ export default function ProductPage() {
 
             <ul className="mt-8 grid gap-3 rounded-xl bg-surface p-5 text-[0.95rem] sm:grid-cols-2">
               <li className="flex items-center gap-2.5">
-                <Hand className="h-4 w-4 shrink-0 text-brand" /> Made to order in {product.makeDays} days
+                <Hand className="h-4 w-4 shrink-0 text-brand" /> Made to order in {formatDays(product.makeDays)}
               </li>
               <li className="flex items-center gap-2.5">
                 <Truck className="h-4 w-4 shrink-0 text-brand" /> Then ships in 2–5 days
@@ -109,7 +109,7 @@ export default function ProductPage() {
         <section aria-labelledby="related-heading" className="border-t border-line py-12 lg:py-16">
           <div className="container-x">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <h2 id="related-heading" className="text-[clamp(2rem,3.5vw,2.8rem)]">
+              <h2 id="related-heading" className="text-[clamp(1.6rem,2.6vw,2.1rem)]">
                 More {category.name.toLowerCase()}
               </h2>
               <Link to={`/shop?category=${category.slug}`} className="link-underline font-medium">

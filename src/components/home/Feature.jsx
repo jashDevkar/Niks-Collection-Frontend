@@ -3,18 +3,18 @@ import ButtonLink from "../common/ButtonLink.jsx";
 import Reveal from "../common/Reveal.jsx";
 
 // Text beside a three-photo collage. The photos drift slowly so the block never sits still.
-export default function Feature({ tone = "accent", title, body, actions = [], images = [] }) {
+export default function Feature({ tone = "feature", title, body, actions = [], images = [] }) {
   const [tall, ...rest] = images;
-  const onDark = tone === "accent" || tone === "brand" || tone === "ink";
+  const onDark = tone === "feature" || tone === "accent" || tone === "brand" || tone === "ink";
 
   return (
     <Section tone={tone} spacing="none" className="overflow-hidden" labelledBy="feature-heading">
       <div className="container-x grid items-center gap-10 py-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:py-16">
         <Reveal className="max-w-lg">
-          <h2 id="feature-heading" className="text-[clamp(2.4rem,4.6vw,3.75rem)]">
+          <h2 id="feature-heading" className="text-[clamp(1.9rem,3.4vw,2.75rem)]">
             {title}
           </h2>
-          <p className={`mt-6 text-lg ${onDark ? "text-white/80" : "text-ink-soft"}`}>{body}</p>
+          <p className={`mt-5 text-[1.0625rem] ${onDark ? "text-white/80" : "text-ink-soft"}`}>{body}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             {actions.map((a) => (
               <ButtonLink key={a.label} {...a} className={a.variant === "outline" && onDark ? "text-white" : ""} />

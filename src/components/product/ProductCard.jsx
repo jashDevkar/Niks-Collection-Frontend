@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Hand } from "lucide-react";
 
-import { getCategory } from "@/data/catalog";
+import { formatDays, getCategory } from "@/data/catalog";
 import Price from "./Price.jsx";
 import WishlistButton from "./WishlistButton.jsx";
 import AddToCartButton from "./AddToCartButton.jsx";
@@ -72,7 +72,7 @@ export default function ProductCard({ product, priority = false }) {
         {product.makeDays && (
           <p className="mt-1.5 flex items-center gap-1.5 text-[0.8rem] text-ink-soft">
             <Hand className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-            Ready in {product.makeDays} days
+            Ready in {formatDays(product.makeDays)}
           </p>
         )}
       </div>

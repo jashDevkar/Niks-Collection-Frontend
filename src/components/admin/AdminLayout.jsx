@@ -1,18 +1,24 @@
-import { Link, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import { LogOut, Store } from "lucide-react";
 import { useAdminLogout } from "@/api/admin.js";
 import { notify } from "@/lib/toast.js";
 
 function AdminMark() {
   return (
-    <Link to="/admin/dashboard" className="flex items-baseline gap-2 leading-none">
-      <span className="font-display text-[1.7rem] text-brand">Niks</span>
-      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-deep">Admin</span>
+    <Link to="/admin/products" className="flex items-baseline gap-2 leading-none">
+      <span className="font-display text-[1.45rem] font-bold text-brand">Niks</span>
+      <span className="hidden rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-deep sm:inline">Admin</span>
     </Link>
   );
 }
 
-export default function AdminLayout({ admin, children }) {
+const sections = [
+  { to: "/admin/products", label: "Products" },
+  { to: "/admin/categories", label: "Categories" },
+];
+
+// fit: the page fills the screen exactly and doesn't scroll; the page scrolls its own list instead.
+export default function AdminLayout({ admin, fit = false, children }) {
   const navigate = useNavigate();
   const clearSession = useAdminLogout();
   const logout = () => {
@@ -22,24 +28,39 @@ export default function AdminLayout({ admin, children }) {
   };
 
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="container-x flex h-16 items-center gap-4">
+    <div className={fit ? "flex h-dvh flex-col overflow-hidden bg-surface" : "min-h-screen bg-surface"}>
+      <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-white">
+        <div className="container-x flex h-14 items-center gap-3 sm:gap-8">
           <AdminMark />
-          <div className="ml-auto flex items-center gap-1 text-sm">
-            {admin && <span className="mr-3 hidden text-ink-soft sm:inline">{admin.email}</span>}
-            <Link to="/" className="flex items-center gap-2 rounded-full px-3 py-2 hover:bg-surface">
-              <Store className="h-4 w-4" /> View shop
+          <nav aria-label="Admin sections" className="flex h-full items-stretch gap-1">
+            {sections.map((s) => (
+              <NavLink
+                key={s.to}
+                to={s.to}
+                className={({ isActive }) =>
+                  `flex items-center border-b-2 px-2 text-sm font-medium transition-colors sm:px-3 ${
+                    isActive ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"
+                  }`
+                }
+              >
+                {s.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-0.5 text-sm sm:gap-1">
+            {admin && <span className="mr-3 hidden text-ink-soft lg:inline">{admin.email}</span>}
+            <Link to="/" aria-label="View shop" className="flex items-center gap-2 rounded-full px-2.5 py-2 hover:bg-surface sm:px-3">
+              <Store className="h-4 w-4" /> <span className="hidden sm:inline">View shop</span>
             </Link>
             {admin && (
-              <button onClick={logout} className="flex items-center gap-2 rounded-full px-3 py-2 hover:bg-surface">
-                <LogOut className="h-4 w-4" /> Log out
+              <button onClick={logout} aria-label="Log out" className="flex items-center gap-2 rounded-full px-2.5 py-2 hover:bg-surface sm:px-3">
+                <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Log out</span>
               </button>
             )}
           </div>
         </div>
       </header>
-      {children}
+      {fit ? <main className="flex min-h-0 flex-1 flex-col">{children}</main> : children}
     </div>
   );
 }

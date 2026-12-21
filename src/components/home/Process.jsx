@@ -189,7 +189,7 @@ export default function Process({ title, steps = [], tone }) {
     <Section tone={tone} labelledBy="process-heading">
       <div className="container-x">
         <Reveal>
-          <h2 id="process-heading" className="max-w-xl text-[clamp(2.2rem,4vw,3.25rem)]">
+          <h2 id="process-heading" className="max-w-xl text-[clamp(1.75rem,3vw,2.5rem)]">
             {title}
           </h2>
         </Reveal>
@@ -197,11 +197,11 @@ export default function Process({ title, steps = [], tone }) {
           <span aria-hidden="true" className="process-thread" />
           {steps.map((s, i) => (
             <li key={s.title} className="relative flex gap-5 md:block" style={{ "--i": i }}>
-              <span className="process-bead relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white font-display text-xl text-brand ring-2 ring-gold">
+              <span className="process-bead relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white font-display text-lg text-brand ring-2 ring-gold">
                 {i + 1}
               </span>
               <div className="process-text md:mt-6 md:pr-6">
-                <h3 className="text-2xl">{s.title}</h3>
+                <h3 className="text-xl">{s.title}</h3>
                 <p className="mt-2 max-w-xs text-ink-soft">{s.text}</p>
               </div>
             </li>

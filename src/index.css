@@ -6,12 +6,14 @@
    Components use role names, never raw colours:
      brand       buttons, prices, links, active states
      hero        the hero band behind the rakhi thread (+ hero-ink, hero-muted, hero-btn)
-     accent      the dark feature block, "added" states
-     gold        zari thread, stars, rules
+     accent      discount labels, "added" states
+     feature     the dark feature block on the home page (defaults to accent)
+     gold        zari thread, stars, rules (+ gold-deep, the shaded edge of the medallion frames)
      surface     quiet alternate background
      ink / line  text and hairlines
    The default theme is set on <html data-theme="..."> in index.html.
-   Every palette here is taken from the product photos. */
+   Ocean follows the "Teal Ocean" palette: #062C30 #0B6B6E #0FA3A8 #2ED4C7 #82ECE4 #D9FAF6.
+   The others are taken from the product photos. */
 
 :root,
 [data-theme="sindoor"] {
@@ -34,12 +36,15 @@
   --ink: #2b151a;
   --ink-soft: #6d5459;
   --line: #ecdedf;
+  --gold-deep: #9d7120;
+  --hero-light: var(--hero-glow); /* the soft light in the hero background */
+  --feature: var(--accent);
   --thread-shadow: rgb(20 0 8 / 0.45);
   --medallion-shadow: rgb(25 2 10 / 0.7);
 }
 
 [data-theme="peacock"] {
-  /* Peacock: the teal-blue of the feathers and enamel, with wine accents */
+  /* Peacock: the teal of the feathers, with the deep blue of the feather's eye as the accent */
   --hero: #0d474d;
   --hero-glow: #186168;
   --hero-ink: #f2faf7;
@@ -50,8 +55,9 @@
   --brand: #0f5a60;
   --brand-deep: #0a4247;
   --brand-soft: #dceeec;
-  --accent: #6b1d37;
-  --accent-deep: #511429;
+  --accent: #1d3f73;
+  --accent-deep: #142d55;
+  --feature: #0b6b6e; /* the Ocean teal */
   --gold: #c9962e;
   --gold-light: #ecc978;
   --surface: #f1f7f6;
@@ -110,6 +116,32 @@
   --medallion-shadow: rgb(50 4 24 / 0.7);
 }
 
+[data-theme="ocean"] {
+  /* Ocean: deep teal to pale aqua, with aqua in place of gold */
+  --hero: #062c30;
+  --hero-glow: #0b6b6e;
+  --hero-ink: #effdfb;
+  --hero-muted: rgb(217 250 246 / 0.8);
+  --hero-gold: #82ece4;
+  --hero-btn: #2ed4c7;
+  --hero-btn-ink: #062c30;
+  --brand: #0b6b6e;
+  --brand-deep: #062c30;
+  --brand-soft: #d9faf6;
+  --accent: #0b6b6e;
+  --accent-deep: #062c30;
+  --gold: #0fa3a8;
+  --gold-light: #82ece4;
+  --gold-deep: #0b6b6e;
+  --hero-light: rgb(15 163 168 / 0.55);
+  --surface: #eefcfa;
+  --ink: #062c30;
+  --ink-soft: #3e6366;
+  --line: #cbe9e5;
+  --thread-shadow: rgb(0 20 22 / 0.5);
+  --medallion-shadow: rgb(0 16 18 / 0.7);
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
@@ -120,6 +152,7 @@
   --color-hero-gold: var(--hero-gold);
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
+  --color-feature: var(--feature);
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-surface: var(--surface);
@@ -134,8 +167,8 @@
   --color-pink-600: var(--brand);
   --color-pink-700: var(--brand-deep);
 
-  --font-display: "Rozha One", "Georgia", serif;
-  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
 
   --radius-lg: 0.75rem;
   --radius-md: 0.5rem;
@@ -148,15 +181,22 @@
   }
   body {
     @apply bg-white font-sans text-ink antialiased;
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.6;
   }
   h1,
   h2,
   h3 {
-    @apply font-display font-normal;
-    line-height: 1.08;
-    letter-spacing: -0.005em;
+    @apply font-display;
+    line-height: 1.12;
+  }
+  /* Headings and other display text: semibold, slightly tightened. A weight utility still wins. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);
@@ -237,7 +277,7 @@
     margin-top: 2px;
     border-radius: 999px;
     padding: 4px;
-    background: linear-gradient(145deg, var(--color-gold-light), var(--color-gold) 55%, #9d7120);
+    background: linear-gradient(145deg, var(--color-gold-light), var(--color-gold) 55%, var(--gold-deep));
     box-shadow: 0 24px 40px -18px var(--medallion-shadow);
   }
   .medallion-pearls {
@@ -343,7 +383,39 @@
 .hero-in {
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--in-delay, 0ms) both;
 }
+/* Hero background. The default ("spotlight") lights the pieces, not the headline: a soft glow
+   behind the hanging medallions (below the text on phones, to the right on desktop) over a
+   gentle lift in colour. Other looks can be tried from the dev Theme button (html[data-hero-bg]). */
 .hero-glow {
+  background:
+    radial-gradient(75% 42% at 50% 84%, var(--hero-light), transparent 72%),
+    linear-gradient(180deg, var(--hero) 35%, var(--hero-glow) 140%);
+}
+@media (min-width: 1024px) {
+  .hero-glow {
+    background:
+      radial-gradient(48% 70% at 74% 48%, var(--hero-light), transparent 72%),
+      linear-gradient(100deg, var(--hero) 30%, var(--hero-glow) 130%);
+  }
+}
+/* Deep water: lighter at the top, darkening downwards. */
+[data-hero-bg="depth"] .hero-glow {
+  background: linear-gradient(180deg, var(--hero-glow) 0%, var(--hero) 100%);
+}
+/* Glows bleeding in from both edges, like the palette poster. */
+[data-hero-bg="sides"] .hero-glow {
+  background:
+    radial-gradient(28% 70% at -4% 35%, var(--hero-light), transparent 72%),
+    radial-gradient(28% 70% at 104% 70%, var(--hero-light), transparent 72%);
+}
+/* Light from above, like sunlight through water. */
+[data-hero-bg="surface"] .hero-glow {
+  background:
+    radial-gradient(90% 60% at 50% -8%, var(--hero-light), transparent 70%),
+    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.22) 100%);
+}
+/* The earlier look: one light spot drifting slowly. */
+[data-hero-bg="drift"] .hero-glow {
   background: radial-gradient(38% 48% at 50% 50%, var(--hero-glow) 0%, transparent 70%);
   background-size: 170% 170%;
   animation: glow-drift 16s ease-in-out infinite alternate;
@@ -570,7 +642,7 @@ section[data-tone="surface"] + section[data-tone="surface"]:not([data-divider]) 
 /* Toasts (react-toastify): same font and theme colours as the rest of the site.
    Set on the container, not :root, because Toastify injects its own :root defaults at runtime. */
 .Toastify {
-  --toastify-font-family: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --toastify-font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --toastify-text-color-light: var(--ink);
   --toastify-color-success: var(--brand);
   --toastify-color-info: var(--brand);
@@ -585,6 +657,24 @@ section[data-tone="surface"] + section[data-tone="surface"]:not([data-divider]) 
 }
 .Toastify__toast {
   border: 1px solid var(--line);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
+}
+
+/* Dropdowns: our own chevron with room on the right, instead of the browser's arrow pressed
+   against the edge. Outside any @layer on purpose, so it wins over padding utilities like px-4. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6d6f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 1.05rem;
+  padding-right: 2.6rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select:not([multiple]):not([size]):disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }

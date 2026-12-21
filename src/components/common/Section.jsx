@@ -3,6 +3,7 @@ const TONES = {
   plain: "bg-white text-ink",
   surface: "bg-surface text-ink",
   accent: "bg-accent text-white",
+  feature: "bg-feature text-white",
   brand: "bg-brand text-white",
   hero: "bg-hero text-hero-ink",
   ink: "bg-ink text-white",

@@ -1,20 +1,21 @@
 import { useRef, useState } from "react";
-import { ImagePlus, X } from "lucide-react";
-import { assetUrl, useDeleteUpload, useUploadImages } from "@/api/admin.js";
+import { ImagePlus, Star, X } from "lucide-react";
+import { useUploadImages } from "@/api/admin.js";
+import { imageUrl } from "@/lib/media.js";
 import { notify } from "@/lib/toast.js";
 
 const MAX = 6;
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
-// Uploads photos to the server as soon as they're picked and reports the stored paths.
-// For now the server keeps them in a temp folder; switching to cloud storage won't change this component.
-export default function ImageUploader({ value, onChange, error }) {
+// Uploads photos as soon as they're picked (the server stores them on Cloudinary) and reports
+// their URLs. Removing a photo calls onDiscard: the form decides whether to delete the file now
+// (a fresh upload) or leave it until the product is saved (a photo the product already had).
+export default function ImageUploader({ value, onChange, onUploaded, onDiscard, error }) {
   const input = useRef(null);
   // Hint under the picker for files it can't take (wrong type, too many). Upload failures are toasts.
   const [message, setMessage] = useState("");
   const [dragging, setDragging] = useState(false);
   const upload = useUploadImages();
-  const deleteUpload = useDeleteUpload();
   const uploading = upload.isPending ? upload.variables.length : 0;
 
   const add = (fileList) => {
@@ -34,7 +35,11 @@ export default function ImageUploader({ value, onChange, error }) {
     if (files.length > room) setMessage(`Only the first ${room} were added. Products can have up to ${MAX} photos.`);
 
     upload.mutate(batch, {
-      onSuccess: ({ files: saved }) => onChange([...value, ...saved.map((f) => f.path)]),
+      onSuccess: ({ files: saved }) => {
+        const urls = saved.map((f) => f.url);
+        onUploaded?.(urls);
+        onChange([...value, ...urls]);
+      },
       onError: notify.error,
       onSettled: () => {
         if (input.current) input.current.value = "";
@@ -42,27 +47,38 @@ export default function ImageUploader({ value, onChange, error }) {
     });
   };
 
-  const remove = (path) => {
-    onChange(value.filter((p) => p !== path));
-    deleteUpload.mutate(path); // best effort: an orphaned temp file is harmless, so no message on failure
+  const remove = (url) => {
+    onChange(value.filter((u) => u !== url));
+    onDiscard?.(url);
   };
+
+  const makeCover = (url) => onChange([url, ...value.filter((u) => u !== url)]);
 
   const full = value.length >= MAX;
 
   return (
     <div>
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-        {value.map((path, i) => (
-          <li key={path} className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-surface">
-            <img src={assetUrl(path)} alt={`Product photo ${i + 1}`} className="h-full w-full object-cover" />
-            {i === 0 && (
+        {value.map((url, i) => (
+          <li key={url} className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-surface">
+            <img src={imageUrl(url, { width: 300, height: 300 })} alt={`Product photo ${i + 1}`} className="h-full w-full object-cover" />
+            {i === 0 ? (
               <span className="absolute bottom-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[0.7rem] font-semibold text-ink">
                 Cover
               </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => makeCover(url)}
+                aria-label={`Make photo ${i + 1} the cover`}
+                className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[0.7rem] font-semibold text-ink shadow hover:text-brand"
+              >
+                <Star className="h-3 w-3" aria-hidden="true" /> Make cover
+              </button>
             )}
             <button
               type="button"
-              onClick={() => remove(path)}
+              onClick={() => remove(url)}
               aria-label={`Remove photo ${i + 1}`}
               className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/95 text-ink shadow hover:text-red-700"
             >

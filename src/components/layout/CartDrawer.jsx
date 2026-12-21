@@ -49,7 +49,7 @@ export default function CartDrawer() {
         className="absolute right-0 top-0 flex h-full w-full max-w-[26rem] animate-[drawer-in_.28s_cubic-bezier(.2,.7,.2,1)] flex-col bg-white outline-none"
       >
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
-          <h2 className="text-2xl">Your cart</h2>
+          <h2 className="text-xl">Your cart</h2>
           <button
             onClick={close}
             aria-label="Close cart"
@@ -61,7 +61,7 @@ export default function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-4 px-6">
-            <p className="font-display text-3xl">Your cart is empty.</p>
+            <p className="font-display text-2xl">Your cart is empty.</p>
             <p className="text-ink-soft">Start with our bestsellers, or browse a collection.</p>
             <Link to="/shop" onClick={close} className="btn btn-primary">
               Shop all pieces
@@ -144,7 +144,7 @@ export default function CartDrawer() {
             <div className="border-t border-line bg-surface px-6 py-5">
               <div className="flex items-baseline justify-between">
                 <span>Subtotal</span>
-                <span className="font-display text-2xl">{formatPrice(subtotal)}</span>
+                <span className="font-display text-xl">{formatPrice(subtotal)}</span>
               </div>
               <p className="mt-1 text-sm text-ink-soft">
                 Online checkout is coming soon. Send your cart on WhatsApp and we&apos;ll confirm the total and

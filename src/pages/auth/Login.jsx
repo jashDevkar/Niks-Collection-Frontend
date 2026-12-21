@@ -144,7 +144,7 @@ export default function LoginPage() {
           Don't have an account?{" "}
           <a onClick={() => {
             navigate('/signup')
-          }} className="text-blue-600 hover:underline">
+          }} className="font-medium text-brand hover:underline">
             Sign up
           </a>
         </p>

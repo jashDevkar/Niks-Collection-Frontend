@@ -192,7 +192,7 @@ export default function SignupPage() {
                         onClick={() => {
                             navigate(-1);
                         }}
-                        className="text-blue-600 hover:underline cursor-pointer"
+                        className="font-medium text-brand hover:underline cursor-pointer"
                     >
                         Log in
                     </a>

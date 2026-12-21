@@ -84,7 +84,7 @@ export const homeSections = [
 
   {
     type: "feature",
-    tone: "accent",
+    tone: "feature",
     title: "Hand-painted for your godh bharai",
     body: "Names, blessings and little Krishnas, painted to order on cloth hangings, thaal covers and family badges. Tell us your theme and we'll send a sketch before we start painting.",
     actions: [

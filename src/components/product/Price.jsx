@@ -5,7 +5,7 @@ export default function Price({ product, size = "md" }) {
   const big = size === "lg";
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
-      <span className={big ? "font-display text-[2rem] leading-none text-ink" : "font-semibold tabular-nums text-ink"}>
+      <span className={big ? "font-display text-[1.6rem] leading-none text-ink" : "font-semibold tabular-nums text-ink"}>
         {formatPrice(product.price)}
       </span>
       {product.mrp && (

@@ -77,7 +77,7 @@ export default function ShopView({ category, q, saved, sort = "featured", price 
               <span aria-current="page">Shop</span>
             )}
           </nav>
-          <h1 className="mt-4 text-[clamp(2.6rem,5vw,4rem)]">{title}</h1>
+          <h1 className="mt-4 text-[clamp(2rem,3.8vw,3rem)]">{title}</h1>
           <p className="mt-3 max-w-xl text-ink-soft">{intro}</p>
         </div>
       </div>
@@ -142,7 +142,7 @@ export default function ShopView({ category, q, saved, sort = "featured", price 
           <ProductGrid products={list} priorityCount={4} />
         ) : (
           <div className="max-w-md py-16">
-            <p className="font-display text-3xl">
+            <p className="font-display text-2xl">
               {saved ? "Nothing saved yet." : "No pieces match these filters."}
             </p>
             <p className="mt-3 text-ink-soft">
