@@ -10,9 +10,9 @@ export const heroBackgrounds = [
 ];
 
 export const themes = [
+  { id: "peacock", name: "Peacock", note: "Teal & peacock blue", swatches: ["#0d474d", "#0f5a60", "#1d3f73", "#c9962e"] },
   { id: "ocean", name: "Ocean", note: "Teal Ocean palette", swatches: ["#062c30", "#0b6b6e", "#0fa3a8", "#2ed4c7"] },
   { id: "sindoor", name: "Sindoor", note: "Maroon & zari gold", swatches: ["#561327", "#8e1d3b", "#1d4a47", "#c9962e"] },
-  { id: "peacock", name: "Peacock", note: "Teal & peacock blue", swatches: ["#0d474d", "#0f5a60", "#1d3f73", "#c9962e"] },
   { id: "gulabi", name: "Gulabi", note: "Soft rose, light hero", swatches: ["#f7e1e5", "#b42358", "#0e5a61", "#c9962e"] },
   { id: "rani", name: "Rani", note: "The original magenta", swatches: ["#b42358", "#b42358", "#0e5a61", "#c9962e"] },
 ];
