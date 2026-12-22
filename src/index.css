@@ -141,6 +141,15 @@
   --thread-shadow: rgb(0 20 22 / 0.5);
   --medallion-shadow: rgb(0 16 18 / 0.7);
 }
+/* The hanging jewellery in the hero keeps real zari gold (as in Peacock) against the teal.
+   --color-gold* are set again here because Tailwind fixes them at the root from --gold. */
+[data-theme="ocean"] .thread-stage {
+  --gold: #c9962e;
+  --gold-light: #ecc978;
+  --gold-deep: #9d7120;
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+}
 
 @theme inline {
   --color-brand: var(--brand);
