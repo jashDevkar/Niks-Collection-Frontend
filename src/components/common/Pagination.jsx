@@ -9,7 +9,7 @@ const PAGE_SIZES = [10, 20, 50];
 
 const cell = "grid h-8 min-w-8 cursor-pointer place-items-center rounded-full px-2 text-sm tabular-nums transition-colors select-none";
 
-// The bar under an admin list: "Showing 21–40 of 63 products", rows per page, and page numbers.
+// The bar under a list: "Showing 21–40 of 63 products", rows per page (when onLimitChange is given), and page numbers.
 // `pagination` is the server's { page, limit, total, totalPages }. Pages are counted from 1.
 export default function Pagination({ pagination, onPageChange, onLimitChange, noun = ["item", "items"], busy = false, className = "mt-4" }) {
   const { page, limit, total, totalPages } = pagination;

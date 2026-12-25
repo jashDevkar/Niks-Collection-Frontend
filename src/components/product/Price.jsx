@@ -1,4 +1,4 @@
-import { discountPct, formatPrice } from "@/data/catalog";
+import { discountPct, formatPrice } from "@/lib/format.js";
 
 export default function Price({ product, size = "md" }) {
   const off = discountPct(product);

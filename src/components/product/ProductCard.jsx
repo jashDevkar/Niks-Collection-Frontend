@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import { Hand } from "lucide-react";
 
-import { formatDays, getCategory } from "@/data/catalog";
+import { formatDays } from "@/lib/format.js";
+import { imageUrl } from "@/lib/media.js";
 import Price from "./Price.jsx";
 import WishlistButton from "./WishlistButton.jsx";
 import AddToCartButton from "./AddToCartButton.jsx";
@@ -11,12 +12,13 @@ import AddToCartButton from "./AddToCartButton.jsx";
 // Touch screens have no hover, so they get a small round add button on the photo instead.
 // The whole tile links to the product; the heart and add buttons sit above that link.
 export default function ProductCard({ product, priority = false }) {
-  const href = `/product/${product.slug}`;
-  const [first, second] = product.images;
+  const href = `/product/${product.id}`;
+  const [first, second] = product.images.map((src) => imageUrl(src, { width: 600, height: 750 }));
 
   return (
     <article className="product-tile group relative">
       <div className="relative overflow-hidden rounded-xl bg-surface">
+        {first ? (
         <img
           src={first}
           alt=""
@@ -26,6 +28,10 @@ export default function ProductCard({ product, priority = false }) {
           decoding="async"
           className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
+        ) : (
+          // No photo yet: a soft panel in the same shape.
+          <div aria-hidden="true" className="aspect-[4/5] w-full bg-gradient-to-br from-brand-soft via-surface to-brand/30" />
+        )}
         {/* second photo fades in on hover */}
         {second && (
           <img
@@ -45,21 +51,21 @@ export default function ProductCard({ product, priority = false }) {
           </span>
         )}
         <WishlistButton
-          slug={product.slug}
+          id={product.id}
           name={product.name}
           className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-ink shadow-[0_1px_2px_rgb(0_0_0/0.12)] transition-colors hover:text-brand"
         />
 
         <div className="tile-quickadd absolute inset-x-2 bottom-2 z-10">
-          <AddToCartButton slug={product.slug} name={product.name} variant="tile" />
+          <AddToCartButton id={product.id} name={product.name} variant="tile" />
         </div>
         <div className="tile-quickadd-touch absolute bottom-2 right-2 z-10">
-          <AddToCartButton slug={product.slug} name={product.name} variant="icon" />
+          <AddToCartButton id={product.id} name={product.name} variant="icon" />
         </div>
       </div>
 
       <div className="mt-3 px-0.5">
-        <p className="text-[0.78rem] text-ink-soft">{getCategory(product.category)?.name}</p>
+        <p className="text-[0.78rem] text-ink-soft">{product.category?.name}</p>
         <h3 className="mt-0.5 line-clamp-2 font-sans text-[0.97rem] font-medium leading-snug text-ink">
           {/* Stretched link: its ::after covers the whole tile. */}
           <Link to={href} className="after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:outline-none group-hover:underline group-hover:decoration-line group-hover:underline-offset-4">

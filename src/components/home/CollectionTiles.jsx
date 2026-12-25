@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { categories as sampleCategories, countIn } from "@/data/catalog";
 import { useShopCategories } from "@/api/shop.js";
 import { imageUrl } from "@/lib/media.js";
 import Section from "../common/Section.jsx";
@@ -12,7 +11,7 @@ import Carousel from "../common/Carousel.jsx";
 
 const TILE = { width: 600, height: 800 };
 
-// Server categories and the built-in sample ones, in the shape a tile needs.
+// A collection from the server, in the shape a tile needs.
 const fromServer = (c) => ({
   slug: c.slug,
   name: c.name,
@@ -21,7 +20,6 @@ const fromServer = (c) => ({
   hoverImage: c.hoverImage && imageUrl(c.hoverImage, TILE),
   count: c.productCount,
 });
-const fromSample = (c) => ({ ...c, count: countIn(c.slug) });
 
 // One collection: a portrait photo with its name over a soft dark fade at the bottom.
 // Hover swaps to a second photo and brings up "Shop now".
@@ -99,12 +97,12 @@ function SkeletonTiles() {
 }
 
 // "Shop by collection": portrait photo tiles in an auto-sliding carousel.
-// The collections come from the server (photos set in the admin). If the server can't be reached,
-// the built-in sample collections show instead, like the rest of the shop pages for now.
+// The collections come from the server (photos set in the admin). If the server can't be
+// reached, or nothing is in the shop yet, the section is left out.
 export default function CollectionTiles({ title, intro, action, tone }) {
   const query = useShopCategories();
-  const tiles = query.isError ? sampleCategories.map(fromSample) : (query.data ?? []).map(fromServer);
-  if (query.isSuccess && !tiles.length) return null; // nothing in the shop yet
+  const tiles = (query.data ?? []).map(fromServer);
+  if (query.isError || (query.isSuccess && !tiles.length)) return null;
 
   return (
     <Section tone={tone} labelledBy="collections-heading">

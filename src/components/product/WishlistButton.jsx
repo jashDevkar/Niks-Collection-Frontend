@@ -2,14 +2,14 @@ import { Heart } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleWishlist } from "@/store/shopSlice.js";
 
-export default function WishlistButton({ slug, name, className = "", withLabel = false }) {
+export default function WishlistButton({ id, name, className = "", withLabel = false }) {
   const dispatch = useDispatch();
-  const saved = useSelector((s) => s.shop.wishlist.includes(slug));
+  const saved = useSelector((s) => s.shop.wishlist.includes(id));
 
   return (
     <button
       type="button"
-      onClick={() => dispatch(toggleWishlist(slug))}
+      onClick={() => dispatch(toggleWishlist(id))}
       aria-pressed={saved}
       aria-label={withLabel ? undefined : saved ? `Remove ${name} from saved` : `Save ${name}`}
       className={className}

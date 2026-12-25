@@ -2,17 +2,19 @@ import { Link } from "react-router";
 
 import Wordmark from "./Wordmark.jsx";
 import NewsletterForm from "./NewsletterForm.jsx";
-import { categories } from "@/data/catalog";
+import { useShopCategories } from "@/api/shop.js";
 import { CONTACT_EMAIL, INSTAGRAM_URL, whatsappLink } from "@/data/site";
 
-const columns = [
-  {
-    title: "Shop",
-    links: [
-      ...categories.map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })),
-      { label: "All pieces", href: "/shop" },
-    ],
-  },
+// The Shop column lists the collections on sale now (from the server), then "All pieces".
+const shopColumn = (collections) => ({
+  title: "Shop",
+  links: [
+    ...collections.map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })),
+    { label: "All pieces", href: "/shop" },
+  ],
+});
+
+const otherColumns = [
   {
     title: "Help",
     links: [
@@ -36,6 +38,8 @@ const columns = [
 const YEAR = new Date().getFullYear();
 
 export default function Footer() {
+  const { data: collections = [] } = useShopCategories();
+  const columns = [shopColumn(collections), ...otherColumns];
   return (
     <footer className="bg-ink text-white">
       <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.3fr_2fr]">

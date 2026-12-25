@@ -4,7 +4,7 @@ import { Check, Plus, ShoppingBag } from "lucide-react";
 import { addToCart, setCartOpen } from "@/store/shopSlice.js";
 
 // variant "tile": bar over a product photo; "icon": round button on a photo (touch); default: the large pill on product pages.
-export default function AddToCartButton({ slug, name, qty = 1, variant = "default", openCart = false }) {
+export default function AddToCartButton({ id, name, qty = 1, variant = "default", openCart = false }) {
   const dispatch = useDispatch();
   const [added, setAdded] = useState(false);
 
@@ -15,7 +15,7 @@ export default function AddToCartButton({ slug, name, qty = 1, variant = "defaul
   }, [added]);
 
   const add = () => {
-    dispatch(addToCart({ slug, qty }));
+    dispatch(addToCart({ id, qty }));
     setAdded(true);
     if (openCart) dispatch(setCartOpen(true));
   };

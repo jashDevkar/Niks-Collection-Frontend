@@ -9,7 +9,7 @@ import { notify } from "@/lib/toast.js";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import AdminLayout from "@/components/admin/AdminLayout.jsx";
 import ConfirmDialog from "@/components/admin/ConfirmDialog.jsx";
-import Pagination from "@/components/admin/Pagination.jsx";
+import Pagination from "@/components/common/Pagination.jsx";
 import Field from "@/components/admin/Field.jsx";
 import { inputClass } from "@/components/admin/inputClass.js";
 

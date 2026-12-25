@@ -5,12 +5,12 @@ import { ImageOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { MAX_PAGE_SIZE, useCategoryOptions, useDeleteProduct, useProducts, useSetProductVisibility } from "@/api/admin.js";
 import { imageUrl } from "@/lib/media.js";
 import { notify } from "@/lib/toast.js";
-import { formatDays, formatPrice } from "@/data/catalog";
+import { formatDays, formatPrice } from "@/lib/format.js";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import AdminLayout from "@/components/admin/AdminLayout.jsx";
 import ConfirmDialog from "@/components/admin/ConfirmDialog.jsx";
-import Pagination from "@/components/admin/Pagination.jsx";
+import Pagination from "@/components/common/Pagination.jsx";
 import { inputClass } from "@/components/admin/inputClass.js";
 
 const STATUSES = [

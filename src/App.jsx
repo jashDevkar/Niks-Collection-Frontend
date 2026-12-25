@@ -23,7 +23,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
-        <Route path="product/:slug" element={<Product />} />
+        <Route path="product/:id" element={<Product />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
         <Route path="verify-user" element={<VerifyUser />} />

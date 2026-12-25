@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router";
 import { Hand, Truck } from "lucide-react";
 
-import { formatDays, getCategory, getProduct, productsIn } from "@/data/catalog";
+import { isProductId, useShopProduct } from "@/api/shop.js";
+import { formatDays } from "@/lib/format.js";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import NotFound from "./NotFound.jsx";
 import ProductGallery from "@/components/product/ProductGallery.jsx";
@@ -25,15 +26,28 @@ const info = [
 ];
 
 export default function ProductPage() {
-  const { slug } = useParams();
-  const product = getProduct(slug);
-  useDocumentTitle(product?.name);
-  if (!product) return <NotFound />;
+  const { id } = useParams();
+  const { data, isPending, isError, error, refetch } = useShopProduct(id);
+  useDocumentTitle(data?.product.name);
 
-  const category = getCategory(product.category);
-  const related = productsIn(product.category)
-    .filter((p) => p.slug !== product.slug)
-    .slice(0, 5); // one row of five on large screens
+  // Not an id at all (e.g. an old link), or the server says it's gone.
+  if (!isProductId(id) || error?.status === 404) return <NotFound />;
+  if (isError) {
+    return (
+      <div className="container-x max-w-xl py-28">
+        <h1 className="text-[clamp(1.8rem,3vw,2.5rem)]">This piece didn&apos;t load.</h1>
+        <p className="mt-4 text-ink-soft">Check your connection, then try again.</p>
+        <button onClick={() => refetch()} className="btn btn-primary mt-8">
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (isPending) return <ProductSkeleton />;
+
+  const { product, related } = data; // related: one row of five on large screens
+  const category = product.category ?? { slug: "", name: "Shop" };
+  const categoryHref = category.slug ? `/shop?category=${category.slug}` : "/shop";
 
   return (
     <>
@@ -43,7 +57,7 @@ export default function ProductPage() {
             Home
           </Link>
           <span className="mx-2" aria-hidden="true">/</span>
-          <Link to={`/shop?category=${category.slug}`} className="hover:text-brand">
+          <Link to={categoryHref} className="hover:text-brand">
             {category.name}
           </Link>
           <span className="mx-2" aria-hidden="true">/</span>
@@ -53,7 +67,7 @@ export default function ProductPage() {
         </nav>
 
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-          <ProductGallery images={product.images} name={product.name} />
+          <ProductGallery key={product.id} images={product.images} video={product.video} name={product.name} />
 
           <div>
             {product.badge && (
@@ -112,7 +126,7 @@ export default function ProductPage() {
               <h2 id="related-heading" className="text-[clamp(1.6rem,2.6vw,2.1rem)]">
                 More {category.name.toLowerCase()}
               </h2>
-              <Link to={`/shop?category=${category.slug}`} className="link-underline font-medium">
+              <Link to={categoryHref} className="link-underline font-medium">
                 See all {category.name.toLowerCase()}
               </Link>
             </div>
@@ -121,5 +135,27 @@ export default function ProductPage() {
         </section>
       )}
     </>
+  );
+}
+
+// The page's shape while the piece loads.
+function ProductSkeleton() {
+  return (
+    <div className="container-x pb-20 pt-8 lg:pb-28" aria-busy="true" aria-label="Loading this piece">
+      <div className="h-4 w-56 animate-pulse rounded bg-surface" />
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="aspect-[4/5] animate-pulse rounded-2xl bg-surface" />
+        <div aria-hidden="true">
+          <div className="mt-4 h-9 w-4/5 animate-pulse rounded bg-surface" />
+          <div className="mt-6 h-7 w-32 animate-pulse rounded bg-surface" />
+          <div className="mt-8 space-y-2.5">
+            <div className="h-4 w-full animate-pulse rounded bg-surface" />
+            <div className="h-4 w-11/12 animate-pulse rounded bg-surface" />
+            <div className="h-4 w-3/4 animate-pulse rounded bg-surface" />
+          </div>
+          <div className="mt-8 h-12 w-full animate-pulse rounded-full bg-surface" />
+        </div>
+      </div>
+    </div>
   );
 }

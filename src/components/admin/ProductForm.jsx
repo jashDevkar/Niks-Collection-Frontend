@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCreateProduct, useDeleteUpload, useUpdateProduct } from "@/api/admin.js";
 import { notify } from "@/lib/toast.js";
-import { formatPrice } from "@/data/catalog";
+import { formatPrice } from "@/lib/format.js";
 import Field from "./Field.jsx";
 import { inputClass } from "./inputClass.js";
 import ImageUploader from "./ImageUploader.jsx";

@@ -31,12 +31,12 @@ export default function ProductPurchase({ product }) {
           </button>
         </div>
         <div className="flex-1">
-          <AddToCartButton slug={product.slug} name={product.name} qty={qty} openCart />
+          <AddToCartButton id={product.id} name={product.name} qty={qty} openCart />
         </div>
       </div>
       <div className="flex gap-3">
         <WishlistButton
-          slug={product.slug}
+          id={product.id}
           name={product.name}
           withLabel
           className="btn btn-quiet flex-1 whitespace-nowrap px-3 text-[0.95rem]"
